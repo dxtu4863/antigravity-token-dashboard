@@ -18,6 +18,14 @@
   </p>
 </div>
 
+<p align="center">
+  <img src="assets/screenshots/overview.png" width="49%" alt="Overview & Trends Dashboard" />
+  <img src="assets/screenshots/quota-history.png" width="49%" alt="Quota Burn Rate & History" />
+</p>
+<p align="center">
+  <sub><em>Left: Overview &amp; Trends (token usage, cache savings, 7-day MA cost trend) · Right: Live 5h/weekly quota burn rate, ETA warning &amp; history curve</em></sub>
+</p>
+
 ---
 
 ## Why I Built This

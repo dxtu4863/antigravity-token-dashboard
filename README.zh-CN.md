@@ -18,6 +18,14 @@
   </p>
 </div>
 
+<p align="center">
+  <img src="assets/screenshots/overview.png" width="49%" alt="概览与趋势看板" />
+  <img src="assets/screenshots/quota-history.png" width="49%" alt="配额消耗速率与历史曲线" />
+</p>
+<p align="center">
+  <sub><em>左：概览与趋势（Token 用量、缓存节省、7 日均线成本趋势）· 右：5h / 本周实时配额消耗速率、耗尽 ETA 预警与历史曲线</em></sub>
+</p>
+
 ---
 
 ## 为什么做这个工具？
