@@ -1,0 +1,21 @@
+# Dependencies
+node_modules/
+
+# Local runtime data (contains personal transcripts, reflections, workspace paths, quota history, and pricing cache)
+data/
+*.corrupt.*
+*.tmp
+*.log
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+*.lnk
+.vscode/
+.idea/
+
+# Environment / secrets
+.env
+.env.*
+!.env.example

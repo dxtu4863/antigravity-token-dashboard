@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Antigravity Widget</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; user-select: none; }
+    html, body {
+      margin: 0;
+      padding: 6px;
+      background: transparent;
+      font-family: 'Google Sans', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      font-variant-numeric: tabular-nums;
+      overflow: hidden;
+    }
+
+    .widget {
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(14px);
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 13px 15px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.14), 0 1px 3px rgba(15, 23, 42, 0.06);
+      color: #111827;
+      transition: border-color 0.2s;
+    }
+
+    .widget.alert {
+      border-color: #f59e0b;
+      box-shadow: 0 10px 30px rgba(245, 158, 11, 0.20), 0 0 0 1px rgba(245, 158, 11, 0.3);
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      -webkit-app-region: drag;
+      cursor: move;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #111827;
+      letter-spacing: -0.01em;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #0d9488;
+      box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.18);
+    }
+
+    .status-dot.idle {
+      background: #9ca3af;
+      box-shadow: none;
+    }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      -webkit-app-region: no-drag;
+    }
+
+    .icon-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      color: #6b7280;
+      border-radius: 7px;
+      padding: 3px 6px;
+      font-size: 12px;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .icon-btn:hover { background: #f1f5f9; color: #111827; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .stat {
+      background: #f8fafc;
+      border: 1px solid #edf1f7;
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+
+    .stat-k { font-size: 11px; color: #6b7280; margin-bottom: 2px; font-weight: 500; }
+    .stat-v { font-size: 16px; font-weight: 700; color: #111827; letter-spacing: -0.01em; }
+    .stat-s { font-size: 11px; color: #0d9488; font-weight: 600; }
+
+    .eta-line {
+      font-size: 10.5px;
+      font-weight: 500;
+      color: #475569;
+      background: #f1f5f9;
+      border-radius: 8px;
+      padding: 4px 8px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .eta-line.warn { background: #fef3c7; color: #92400e; }
+    .eta-line.bad { background: #fee2e2; color: #991b1b; }
+
+    .footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: #6b7280;
+      gap: 8px;
+      padding-top: 1px;
+    }
+
+    .rings {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .ring-item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .ring-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: #4b5563;
+      line-height: 1.2;
+    }
+    .ring-sub {
+      font-size: 10px;
+      color: #9ca3af;
+      font-weight: 500;
+    }
+
+    .pill {
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #e8f0fe;
+      color: #1a73e8;
+      font-weight: 600;
+      font-size: 10.5px;
+    }
+
+    .pill.warn {
+      background: #fef3c7;
+      color: #b45309;
+    }
+  </style>
+</head>
+<body>
+  <div class="widget" id="widgetCard">
+    <div class="top-bar">
+      <div class="brand">
+        <span id="statusDot" class="status-dot"></span>
+        <span>Antigravity</span>
+        <span class="pill" id="agyState">LIVE</span>
+      </div>
+      <div class="actions">
+        <button class="icon-btn" id="btnLaunch" title="Launch Antigravity">▶</button>
+        <button class="icon-btn" id="btnRefresh" title="Refresh">↻</button>
+        <button class="icon-btn" id="btnMain" title="Open Dashboard">↗</button>
+        <button class="icon-btn" id="btnClose" title="Hide (Ctrl+Shift+A)">✕</button>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="stat">
+        <div class="stat-k" id="lblToday">Today</div>
+        <div class="stat-v" id="valToday">-</div>
+        <div class="stat-s" id="valTodayCost">$0.00</div>
+      </div>
+      <div class="stat">
+        <div class="stat-k" id="lblTotal">Total</div>
+        <div class="stat-v" id="valTotal">-</div>
+        <div class="stat-s" id="valTotalCost">$0.00</div>
+      </div>
+    </div>
+
+    <div class="eta-line" id="etaLine" style="display:none;">
+      <span id="etaResetTxt">--</span>
+      <span id="etaBurnTxt">--</span>
+    </div>
+
+    <div class="footer">
+      <div class="rings" id="quotaRings"></div>
+      <span id="updatedAt">--:--:--</span>
+    </div>
+  </div>
+
+  <script>
+    let cachedSettings = {};
+
+    const fmtCompact = (n) => {
+      n = Number(n || 0);
+      if (n >= 1e9) return (n / 1e9).toFixed(2) + 'B';
+      if (n >= 1e6) return (n / 1e6).toFixed(2) + 'M';
+      if (n >= 1e3) return (n / 1e3).toFixed(1) + 'K';
+      return String(Math.round(n));
+    };
+    const fmtCost = (c) => {
+      const cur = (cachedSettings.currency || localStorage.getItem('agy_currency') || 'USD').toUpperCase() === 'CNY' ? 'CNY' : 'USD';
+      const rawRate = Number(cachedSettings.exchangeRate || localStorage.getItem('agy_exchange_rate') || 7.2);
+      const rate = cur === 'CNY' && Number.isFinite(rawRate) && rawRate > 0 ? rawRate : 1;
+      return (cur === 'CNY' ? '¥' : '$') + (Number(c || 0) * rate).toFixed(2);
+    };
+    const fmtMinShort = (m, isEn) => {
+      if (m === null || m === undefined || !Number.isFinite(m)) return '--';
+      if (m <= 0) return isEn ? 'Now' : '即将';
+      if (m < 60) return `${Math.round(m)}m`;
+      const h = Math.floor(m / 60);
+      const rm = Math.round(m % 60);
+      return `${h}h${rm ? rm + 'm' : ''}`;
+    };
+
+    function getLocalDateStr() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    async function refresh(force = false) {
+      const lang = cachedSettings.lang || localStorage.getItem('agy_lang') || 'zh';
+      const isEn = lang === 'en';
+      document.getElementById('lblToday').textContent = isEn ? 'Today' : '今日消耗';
+      document.getElementById('lblTotal').textContent = isEn ? 'Total' : '累计总计';
+
+      try {
+        const [res, settings] = await Promise.all([
+          fetch('/api/stats' + (force ? '?force=1' : '')),
+          window.desktopApi?.getSettings ? window.desktopApi.getSettings() : Promise.resolve({}),
+        ]);
+        cachedSettings = settings || {};
+        const data = await res.json();
+        const daily = data.daily || [];
+
+        function getEffectiveCost(row) {
+          const custom = cachedSettings.customPricing || {};
+          if (!row.modelBreakdowns || !row.modelBreakdowns.length) return row.totalCost || 0;
+          let sum = 0;
+          for (const m of row.modelBreakdowns) {
+            if (m.missingPricing && custom[m.modelName] > 0) {
+              const totalM = ((m.inputTokens || 0) + (m.outputTokens || 0) + (m.cacheReadTokens || 0) + (m.cacheCreationTokens || 0)) / 1e6;
+              sum += totalM * Number(custom[m.modelName]);
+            } else {
+              sum += m.cost || 0;
+            }
+          }
+          return sum;
+        }
+
+        const totals = daily.reduce((a, d) => {
+          a.total += d.totalTokens || 0;
+          a.cache += d.cacheReadTokens || 0;
+          a.cost += getEffectiveCost(d);
+          return a;
+        }, { total: 0, cache: 0, cost: 0 });
+
+        const todayRow = daily.find((d) => d.date === getLocalDateStr());
+        const todayTokens = todayRow ? todayRow.totalTokens : 0;
+        const todayCost = todayRow ? getEffectiveCost(todayRow) : 0;
+
+        document.getElementById('valToday').textContent = fmtCompact(todayTokens);
+        document.getElementById('valTodayCost').textContent = fmtCost(todayCost);
+        document.getElementById('valTotal').textContent = fmtCompact(totals.total);
+        document.getElementById('valTotalCost').textContent = fmtCost(totals.cost);
+
+        const overUsd = cachedSettings.dailyBudgetUsd > 0 && todayCost >= cachedSettings.dailyBudgetUsd;
+        const overTok = cachedSettings.dailyTokenLimitM > 0 && todayTokens >= cachedSettings.dailyTokenLimitM * 1e6;
+        const isAlert = overUsd || overTok;
+        document.getElementById('widgetCard').classList.toggle('alert', isAlert);
+
+        const qa5 = data.quotaAnalytics?.b5h || null;
+        const etaLine = document.getElementById('etaLine');
+        if (qa5 && (qa5.minutesToReset !== null || qa5.etaMinutes !== null)) {
+          etaLine.style.display = 'flex';
+          etaLine.className = 'eta-line' + (qa5.willExhaustBeforeReset ? ' bad' : qa5.status === 'warn' ? ' warn' : '');
+          document.getElementById('etaResetTxt').textContent = qa5.minutesToReset !== null
+            ? (isEn ? `5h reset: ${fmtMinShort(qa5.minutesToReset, true)}` : `5h 重置: ${fmtMinShort(qa5.minutesToReset, false)}`)
+            : '';
+          const srcMark = qa5.rateSource === 'history' ? (isEn ? ' (~est)' : ' (推算)') : '';
+          document.getElementById('etaBurnTxt').textContent = qa5.etaMinutes !== null
+            ? (isEn ? `ETA: ${fmtMinShort(qa5.etaMinutes, true)}${srcMark}` : `见底: ${fmtMinShort(qa5.etaMinutes, false)}${srcMark}`)
+            : (data.cacheSavings?.savedUsd > 0 ? (isEn ? `Saved ${fmtCost(data.cacheSavings.savedUsd)}` : `省 ${fmtCost(data.cacheSavings.savedUsd)}`) : '');
+        } else {
+          etaLine.style.display = 'none';
+        }
+
+        const ratio = totals.total > 0 ? ((totals.cache / totals.total) * 100).toFixed(1) : '0.0';
+        const groups = data.agyQuota?.data?.command?.data?.groups || [];
+        const buckets = groups.flatMap((g) => g.buckets || []);
+        const b5h = buckets.find((b) => b.window === '5h');
+        const bWk = buckets.find((b) => b.window === 'weekly');
+
+        function makeRing(pct, label, sub) {
+          const p = Math.max(0, Math.min(100, pct));
+          const r = 13;
+          const circ = 2 * Math.PI * r;
+          const dash = (p / 100) * circ;
+          const color = p < 20 ? '#dc2626' : p < 45 ? '#d97706' : '#0d9488';
+          return `
+            <div class="ring-item" title="${label}: ${p.toFixed(1)}%">
+              <svg width="34" height="34" viewBox="0 0 34 34">
+                <circle cx="17" cy="17" r="${r}" fill="none" stroke="#e5e9f0" stroke-width="3.5" />
+                <circle cx="17" cy="17" r="${r}" fill="none" stroke="${color}" stroke-width="3.5"
+                  stroke-linecap="round"
+                  stroke-dasharray="${dash.toFixed(2)} ${(circ - dash).toFixed(2)}"
+                  transform="rotate(-90 17 17)" />
+                <text x="17" y="20" text-anchor="middle" font-size="9" font-weight="700" fill="#111827">${Math.round(p)}%</text>
+              </svg>
+              <div>
+                <div class="ring-label">${label}</div>
+                <div class="ring-sub">${sub}</div>
+              </div>
+            </div>
+          `;
+        }
+
+        const ringsEl = document.getElementById('quotaRings');
+        if (isAlert) {
+          ringsEl.innerHTML = `<span style="color:#b45309;font-weight:600;">${isEn ? '⚠ Daily limit reached' : '⚠ 已达今日预警线'}</span>`;
+        } else if (b5h || bWk) {
+          let html = '';
+          if (b5h) html += makeRing(b5h.remaining_fraction * 100, isEn ? '5h' : '5小时', isEn ? 'Quota' : '剩余');
+          if (bWk) html += makeRing(bWk.remaining_fraction * 100, isEn ? 'Week' : '本周', isEn ? 'Quota' : '剩余');
+          ringsEl.innerHTML = html;
+        } else {
+          ringsEl.innerHTML = makeRing(Number(ratio), 'Cache', isEn ? 'Hit' : '命中');
+        }
+
+        const dot = document.getElementById('statusDot');
+        const stateEl = document.getElementById('agyState');
+        stateEl.classList.toggle('warn', isAlert);
+        if (data.antigravityRunning) {
+          dot.classList.remove('idle');
+          stateEl.textContent = isEn ? 'RUNNING' : '运行中';
+        } else {
+          dot.classList.add('idle');
+          stateEl.textContent = isEn ? 'IDLE' : '待机';
+        }
+
+        document.getElementById('updatedAt').textContent =
+          new Date(data.updatedAt).toLocaleTimeString(isEn ? 'en-US' : 'zh-CN', { hour12: false });
+      } catch {
+        // ignore transient error
+      }
+    }
+
+    document.getElementById('btnLaunch').addEventListener('click', () => window.desktopApi?.launchAntigravity());
+    document.getElementById('btnRefresh').addEventListener('click', () => refresh(true));
+    document.getElementById('btnMain').addEventListener('click', () => window.desktopApi?.openMain());
+    document.getElementById('btnClose').addEventListener('click', () => window.desktopApi?.hideWidget());
+
+    if (window.desktopApi?.onSettingsUpdated) {
+      window.desktopApi.onSettingsUpdated((s) => {
+        cachedSettings = s || cachedSettings;
+        refresh(false);
+      });
+    }
+
+    refresh(false);
+    setInterval(() => refresh(false), 15000);
+  </script>
+</body>
+</html>

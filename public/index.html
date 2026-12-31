@@ -1,0 +1,2887 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Antigravity Token Analytics</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --panel: #ffffff;
+      --panel-subtle: #f8fafc;
+      --border: #e5e9f0;
+      --border-strong: #d5dce6;
+      --text: #111827;
+      --text-secondary: #4b5563;
+      --muted: #6b7280;
+      --accent: #1a73e8;
+      --accent-soft: #e8f0fe;
+      --green: #0d9488;
+      --amber: #d97706;
+      --purple: #6d28d9;
+      --shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 6px 20px rgba(16, 24, 40, 0.03);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Google Sans', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      width: 224px;
+      flex-shrink: 0;
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      padding: 20px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+
+    .brand-box {
+      padding: 4px 10px 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 13.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .nav-item:hover {
+      background: var(--panel-subtle);
+      color: var(--text);
+    }
+
+    .nav-item.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .sidebar-foot {
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      font-size: 11.5px;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .main-area {
+      flex: 1;
+      min-width: 0;
+      padding: 22px 26px 48px;
+    }
+
+    @media (max-width: 900px) {
+      .app-shell { flex-direction: column; }
+      .sidebar {
+        width: 100%;
+        height: auto;
+        position: static;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+        padding: 14px 16px;
+      }
+      .nav-list { flex-direction: row; flex-wrap: wrap; }
+      .nav-item { width: auto; padding: 7px 12px; }
+      .sidebar-foot { display: none; }
+      .main-area { padding: 16px 14px 36px; }
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 0 4px rgba(13, 148, 136, 0.15);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .live-dot.paused { background: #9ca3af; box-shadow: none; }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .page-title {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 2px 0 0;
+      color: var(--muted);
+      font-size: 12.5px;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    button, select, input[type="search"] {
+      font-family: inherit;
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 13px;
+      font-weight: 500;
+      transition: all 0.15s ease;
+    }
+
+    button, select { cursor: pointer; }
+    button:hover, select:hover, input[type="search"]:focus {
+      border-color: var(--border-strong);
+      background: var(--panel-subtle);
+      outline: none;
+    }
+
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+      font-weight: 600;
+      box-shadow: 0 1px 2px rgba(26, 115, 232, 0.25);
+    }
+    button.primary:hover { background: #1565c0; border-color: #1565c0; }
+
+    .seg-group {
+      display: inline-flex;
+      background: #f1f4f9;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 500;
+      border-radius: 7px;
+    }
+    .seg-btn:hover { background: rgba(255, 255, 255, 0.6); color: var(--text); }
+    .seg-btn.active {
+      background: #ffffff;
+      color: var(--accent);
+      font-weight: 600;
+      box-shadow: 0 1px 3px rgba(16, 24, 40, 0.08);
+    }
+
+    .desktop-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 14px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+      font-size: 12.5px;
+    }
+
+    .desktop-bar label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+
+    .view-section { display: none; }
+    .view-section.active { display: block; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .kpi-label { font-size: 12px; font-weight: 500; color: var(--muted); margin-bottom: 6px; }
+    .kpi-value { font-size: 25px; font-weight: 700; letter-spacing: -0.025em; color: var(--text); }
+    .kpi-sub { margin-top: 5px; font-size: 12px; color: var(--muted); }
+
+    .trend-up { color: var(--amber); font-weight: 600; }
+    .trend-down { color: var(--green); font-weight: 600; }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 1020px) {
+      .main-grid, .two-col { grid-template-columns: 1fr; }
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .section-title { font-size: 15px; font-weight: 600; color: var(--text); margin: 0; }
+    .chart-wrap { position: relative; height: 265px; width: 100%; }
+    .chart-wrap.sm { height: 220px; }
+
+    .tooltip {
+      position: absolute;
+      pointer-events: none;
+      background: rgba(255, 255, 255, 0.97);
+      backdrop-filter: blur(8px);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12px;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.12);
+      display: none;
+      z-index: 20;
+      min-width: 195px;
+    }
+
+    .insights-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+    .insight-box { background: var(--panel-subtle); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; }
+    .insight-k { font-size: 11px; color: var(--muted); margin-bottom: 2px; }
+    .insight-v { font-size: 14.5px; font-weight: 700; color: var(--text); }
+
+    .donut-wrap { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .donut-legend { flex: 1; min-width: 140px; font-size: 12.5px; }
+    .legend-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 7px; gap: 8px; color: var(--text-secondary); }
+    .dot { width: 9px; height: 9px; border-radius: 3px; display: inline-block; margin-right: 7px; }
+
+    .inline-legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; color: var(--text-secondary); margin-bottom: 10px; }
+    .inline-legend span { display: inline-flex; align-items: center; }
+
+    .model-item { margin-bottom: 13px; }
+    .model-head { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 5px; gap: 8px; }
+    .model-name { font-weight: 500; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .bar-track { height: 8px; background: #eef2f7; border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; }
+
+    .table-toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+    .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+    .tab-btn { padding: 7px 12px; border-radius: 10px; font-size: 13px; background: var(--panel-subtle); color: var(--text-secondary); }
+    .tab-btn.active { background: var(--accent-soft); border-color: rgba(26, 115, 232, 0.35); color: var(--accent); font-weight: 600; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 10px 12px; text-align: right; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    th:first-child, td:first-child, th:nth-child(2), td:nth-child(2) { text-align: left; }
+    th { color: var(--muted); font-weight: 600; font-size: 12px; background: #fafbfd; }
+    tbody tr:hover { background: #f8fafc; }
+
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 11.5px; font-weight: 500; background: #f1f5f9; color: #334155; border: 1px solid #e2e8f0; margin-right: 4px; }
+    .warn-pill { display: inline-block; padding: 3px 9px; border-radius: 8px; font-size: 11.5px; background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
+    .error-banner { background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c; padding: 12px 16px; border-radius: 12px; margin-bottom: 16px; display: none; font-size: 13px; }
+
+    .report-list { margin: 0; padding-left: 18px; font-size: 13.5px; color: var(--text-secondary); }
+    .report-list li { margin-bottom: 7px; }
+    .code-pill { display: block; margin-top: 8px; padding: 8px 10px; border-radius: 8px; background: #f1f5f9; border: 1px solid var(--border); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11.5px; color: #1e293b; word-break: break-all; }
+
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.35); backdrop-filter: blur(3px); display: none; align-items: center; justify-content: center; z-index: 50; padding: 16px; }
+    .modal-card { background: #ffffff; border: 1px solid var(--border); border-radius: 16px; padding: 22px; width: 100%; max-width: 460px; box-shadow: 0 20px 50px rgba(15, 23, 42, 0.18); }
+    .field-row { margin-bottom: 14px; min-width: 0; }
+    .field-row label { display: block; font-size: 12.5px; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px; }
+    .field-row input[type="text"],
+    .field-row input[type="number"],
+    .field-row select,
+    .field-row textarea {
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      padding: 8px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      font-family: inherit;
+      font-size: 13px;
+      color: var(--text);
+      background: #ffffff;
+      box-sizing: border-box;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .field-row select {
+      text-overflow: ellipsis;
+      overflow: hidden;
+      white-space: nowrap;
+      padding-right: 28px;
+    }
+    .field-row textarea {
+      resize: vertical;
+      line-height: 1.55;
+    }
+    .field-row input:focus,
+    .field-row select:focus,
+    .field-row textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.12);
+    }
+
+    /* Auto-Resume View */
+    .ar-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .ar-form-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 900px) {
+      .ar-form-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+    .ar-stat-card {
+      background: var(--panel-subtle);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      min-width: 0;
+    }
+    .ar-stat-k { font-size: 12px; font-weight: 500; color: var(--muted); }
+    .ar-stat-v { font-size: 24px; font-weight: 700; letter-spacing: -0.02em; color: var(--text); margin: 5px 0 4px; }
+    .ar-stat-s { font-size: 12px; color: var(--muted); }
+    .ar-task-card {
+      padding: 14px 16px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--panel-subtle);
+    }
+    .ar-task-card:hover { border-color: var(--border-strong); }
+    .ar-empty {
+      padding: 20px 16px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      background: var(--panel-subtle);
+      border-radius: 12px;
+      border: 1px dashed var(--border-strong);
+    }
+
+    /* Polished Markdown Rendering */
+    .md-body { font-size: 13.5px; color: var(--text); line-height: 1.7; }
+    .md-body h1, .md-body h2, .md-body h3, .md-body h4 {
+      margin: 16px 0 8px; font-weight: 700; color: var(--text); line-height: 1.35;
+    }
+    .md-body h1 { font-size: 18px; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+    .md-body h2 { font-size: 15.5px; color: var(--accent); margin-top: 18px; }
+    .md-body h3 { font-size: 14px; color: #1e293b; }
+    .md-body p { margin: 8px 0; color: var(--text-secondary); }
+    .md-body ul, .md-body ol { margin: 6px 0 10px; padding-left: 22px; color: var(--text-secondary); }
+    .md-body li { margin: 4px 0; }
+    .md-body blockquote {
+      margin: 10px 0; padding: 8px 14px; border-left: 3px solid var(--accent);
+      background: #f1f5f9; border-radius: 0 8px 8px 0; color: var(--text-secondary);
+    }
+    .md-body hr { border: none; border-top: 1px solid var(--border); margin: 14px 0; }
+    .md-body code {
+      background: #eef2f7; color: #0f172a; padding: 2px 6px; border-radius: 5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px;
+    }
+    .md-body pre {
+      margin: 10px 0; padding: 12px 14px; border-radius: 10px; background: #0f172a; color: #e2e8f0;
+      overflow-x: auto; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; line-height: 1.55;
+    }
+    .md-body pre code { background: transparent; color: inherit; padding: 0; }
+    .md-body table {
+      width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 12.5px;
+      background: #ffffff; border: 1px solid var(--border); border-radius: 10px; overflow: hidden;
+    }
+    .md-body th, .md-body td {
+      padding: 8px 10px; border: 1px solid var(--border); text-align: left; white-space: normal; vertical-align: top;
+    }
+    .md-body th { background: #f1f5f9; color: var(--text); font-weight: 600; }
+    .md-body tr:nth-child(even) td { background: #fafbfd; }
+  </style>
+  <link rel="stylesheet" href="/enhancements.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 左侧导航栏 -->
+    <aside class="sidebar">
+      <div>
+        <div class="brand-box">
+          <div class="brand-title"><span id="liveDot" class="live-dot"></span> Antigravity</div>
+          <div class="brand-sub" data-i18n="brandSub">Token 监控与复盘中心</div>
+        </div>
+        <nav class="nav-list" id="sideNav">
+          <button class="nav-item active" data-view="overview" data-i18n="navOverview">概览与趋势</button>
+          <button class="nav-item" data-view="time" data-i18n="navTime">时间与时长分析</button>
+          <button class="nav-item" data-view="models" data-i18n="navModels">模型与明细</button>
+          <button class="nav-item" data-view="ai" data-i18n="navAi">AI 报告与复盘</button>
+          <button class="nav-item" data-view="insights" data-i18n="navInsights">洞察与搜索</button>
+          <button class="nav-item" data-view="resume" data-i18n="navResume">自动续跑</button>
+        </nav>
+      </div>
+      <div class="sidebar-foot">
+        <span id="agyStatusPill" class="badge">Antigravity: -</span>
+        <span id="sideQuotaMini">-</span>
+      </div>
+    </aside>
+
+    <!-- 主内容区 -->
+    <main class="main-area">
+      <header>
+        <div>
+          <h1 class="page-title" id="viewTitle" data-i18n="navOverview">概览与趋势</h1>
+          <p class="subtitle" id="lastUpdated"></p>
+        </div>
+        <div class="controls">
+          <div class="seg-group" id="rangeSwitch" title="Time Range">
+            <button class="seg-btn" data-range="7">7D</button>
+            <button class="seg-btn" data-range="30">30D</button>
+            <button class="seg-btn" data-range="90">90D</button>
+            <button class="seg-btn" data-range="365">1Y</button>
+            <button class="seg-btn active" data-range="all" data-i18n="rangeAll">全部</button>
+          </div>
+          <div class="seg-group" id="langSwitch">
+            <button class="seg-btn active" data-lang="zh">中文</button>
+            <button class="seg-btn" data-lang="en">EN</button>
+          </div>
+          <div class="seg-group" id="currencySwitch" title="Display Currency">
+            <button class="seg-btn active" data-currency="USD">$</button>
+            <button class="seg-btn" data-currency="CNY">¥</button>
+          </div>
+          <select id="intervalSelect">
+            <option value="5000" data-i18n="opt5s">每 5 秒刷新</option>
+            <option value="15000" selected data-i18n="opt15s">每 15 秒刷新</option>
+            <option value="30000" data-i18n="opt30s">每 30 秒刷新</option>
+            <option value="0" data-i18n="optPause">暂停自动刷新</option>
+          </select>
+          <button id="refreshPricingBtn" data-i18n="refreshPricing">刷新 API 价格</button>
+          <button id="refreshBtn" class="primary" data-i18n="refreshNow">立即刷新</button>
+        </div>
+      </header>
+
+      <div class="desktop-bar" id="desktopBar">
+        <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+          <label><input type="checkbox" id="chkAutoPopup" /> <span data-i18n="autoPopupLbl">打开 Antigravity 自动弹出悬浮窗</span></label>
+          <label><input type="checkbox" id="chkAutoLaunch" /> <span data-i18n="autoLaunchLbl">开机自启</span></label>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button id="btnLaunchAgy" data-i18n="launchAgy">启动 Antigravity</button>
+          <button id="btnOpenDir" data-i18n="openDir">对话目录</button>
+          <button id="btnBudgetModal" data-i18n="budgetSettings">预警与单价</button>
+          <button id="btnToggleWidget" data-i18n="toggleWidget">悬浮窗 (Ctrl+Shift+A)</button>
+          <button id="btnMinTray" data-i18n="minTray">最小化到托盘</button>
+        </div>
+      </div>
+
+      <div id="errorBanner" class="error-banner"></div>
+
+      <!-- 视图 1：概览与趋势 -->
+      <section class="view-section active" id="view-overview">
+        <div class="kpi-grid">
+          <div class="card">
+            <div class="kpi-label" data-i18n="kpiTotal">累计总 Tokens</div>
+            <div class="kpi-value" id="kpiTotalTokens">-</div>
+            <div class="kpi-sub" id="kpiTokenSplit">-</div>
+          </div>
+          <div class="card">
+            <div class="kpi-label" data-i18n="kpiToday">今日消耗 Tokens</div>
+            <div class="kpi-value" id="kpiTodayTokens">-</div>
+            <div class="kpi-sub" id="kpiTodayCost">-</div>
+          </div>
+          <div class="card">
+            <div class="kpi-label" data-i18n="kpiDuration">累计使用时长</div>
+            <div class="kpi-value" id="kpiDuration">-</div>
+            <div class="kpi-sub" id="kpiDurationSub">-</div>
+          </div>
+          <div class="card">
+            <div class="kpi-label" data-i18n="kpiCache">Cache Read 命中</div>
+            <div class="kpi-value" id="kpiCacheRead">-</div>
+            <div class="kpi-sub" id="kpiCacheRatio">-</div>
+          </div>
+          <div class="card">
+            <div class="kpi-label" data-i18n="kpiCost">API 等效总费用</div>
+            <div class="kpi-value" id="kpiTotalCost">-</div>
+            <div class="kpi-sub" id="kpiActivity">-</div>
+          </div>
+        </div>
+
+        <div class="main-grid">
+          <div class="card">
+            <div class="section-head">
+              <h2 class="section-title" data-i18n="mainChartTitle">每日消耗趋势（含 7 日均线）</h2>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <div class="seg-group" id="metricSwitch">
+                  <button class="seg-btn active" data-metric="totalTokens" data-i18n="mTotal">Total</button>
+                  <button class="seg-btn" data-metric="activeTokens" data-i18n="mActive">Input+Output</button>
+                  <button class="seg-btn" data-metric="totalCost" data-i18n="mCost">费用 (USD)</button>
+                </div>
+                <div class="seg-group" id="chartTypeSwitch">
+                  <button class="seg-btn active" data-type="line" data-i18n="tLine">曲线图</button>
+                  <button class="seg-btn" data-type="bar" data-i18n="tBar">柱状图</button>
+                </div>
+              </div>
+            </div>
+            <div class="chart-wrap" id="mainChartWrap">
+              <svg id="mainChart" width="100%" height="100%"></svg>
+              <div class="tooltip" id="mainTooltip"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="section-head">
+              <h2 class="section-title" data-i18n="donutTitle">Token 构成与效率分析</h2>
+            </div>
+            <div class="donut-wrap">
+              <svg id="donutChart" width="124" height="124" viewBox="0 0 128 128"></svg>
+              <div class="donut-legend" id="donutLegend"></div>
+            </div>
+            <div class="insights-grid" id="insightsGrid"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-head">
+            <h2 class="section-title" data-i18n="agyCliTitle">Antigravity 客户端 / CLI 实时配额</h2>
+          </div>
+          <div id="agyCliBox" style="font-size:13px;color:var(--text-secondary);"></div>
+        </div>
+      </section>
+
+      <!-- 视图 2：时间与时长分析 -->
+      <section class="view-section" id="view-time">
+        <div class="card" style="margin-bottom:16px;">
+          <div class="section-head">
+            <h2 class="section-title" data-i18n="durChartTitle">每日使用时长曲线（分钟）</h2>
+            <span style="font-size:12px;color:var(--muted);" id="durSummaryLabel">-</span>
+          </div>
+          <div class="chart-wrap sm" id="durChartWrap">
+            <svg id="durChart" width="100%" height="100%"></svg>
+            <div class="tooltip" id="durTooltip"></div>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="card">
+            <div class="section-head">
+              <h2 class="section-title" data-i18n="hourlyTitle">每日 24 小时活跃时段曲线</h2>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span style="font-size:12px;color:var(--muted);" id="peakHourLabel">-</span>
+                <div class="seg-group" id="hourlyMetricSwitch">
+                  <button class="seg-btn active" data-hmetric="tokens" data-i18n="hTokens">Tokens</button>
+                  <button class="seg-btn" data-hmetric="sessions" data-i18n="hSessions">会话数</button>
+                </div>
+              </div>
+            </div>
+            <div class="chart-wrap sm" id="hourlyChartWrap">
+              <svg id="hourlyChart" width="100%" height="100%"></svg>
+              <div class="tooltip" id="hourlyTooltip"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="section-head">
+              <h2 class="section-title" data-i18n="weekdayTitle">星期使用习惯分布 (Mon - Sun)</h2>
+              <span style="font-size:12px;color:var(--muted);" id="peakWeekdayLabel">-</span>
+            </div>
+            <div class="chart-wrap sm" id="weekdayChartWrap">
+              <svg id="weekdayChart" width="100%" height="100%"></svg>
+              <div class="tooltip" id="weekdayTooltip"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="card">
+            <div class="section-head">
+              <h2 class="section-title" data-i18n="cumTitle">累计 Token 增长曲线</h2>
+              <span style="font-size:12px;color:var(--muted);" id="cumPeakLabel">-</span>
+            </div>
+            <div class="chart-wrap sm" id="cumChartWrap">
+              <svg id="cumChart" width="100%" height="100%"></svg>
+              <div class="tooltip" id="cumTooltip"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="section-head">
+              <h2 class="section-title" data-i18n="costTitle">每日估算费用曲线 (USD)</h2>
+              <span style="font-size:12px;color:var(--muted);" id="avgCostLabel">-</span>
+            </div>
+            <div class="chart-wrap sm" id="costChartWrap">
+              <svg id="costChart" width="100%" height="100%"></svg>
+              <div class="tooltip" id="costTooltip"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 视图 3：模型与明细 -->
+      <section class="view-section" id="view-models">
+        <div class="card" style="margin-bottom:16px;">
+          <div class="section-head">
+            <h2 class="section-title" data-i18n="stackedTitle">每日模型构成分布（OpenRouter 风格堆叠图）</h2>
+            <div class="seg-group" id="stackedMetricSwitch">
+              <button class="seg-btn active" data-smetric="tokens" data-i18n="sTokens">按 Tokens</button>
+              <button class="seg-btn" data-smetric="cost" data-i18n="sCost">按费用 (USD)</button>
+            </div>
+          </div>
+          <div class="inline-legend" id="stackedLegend"></div>
+          <div class="chart-wrap sm" id="stackedChartWrap">
+            <svg id="stackedChart" width="100%" height="100%"></svg>
+            <div class="tooltip" id="stackedTooltip"></div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:16px;">
+          <div class="section-head">
+            <h2 class="section-title" data-i18n="modelTitle">模型消耗分布</h2>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span id="missingPricingWrap"></span>
+              <span style="font-size:12px;color:var(--muted);" data-i18n="modelSub">按总 Tokens 排序</span>
+            </div>
+          </div>
+          <div id="modelList"></div>
+        </div>
+
+        <div class="card">
+          <div class="table-toolbar">
+            <div class="tabs">
+              <button class="tab-btn active" data-tab="daily" data-i18n="tabDaily">按天明细</button>
+              <button class="tab-btn" data-tab="weekly" data-i18n="tabWeekly">按周汇总</button>
+              <button class="tab-btn" data-tab="monthly" data-i18n="tabMonthly">按月汇总</button>
+              <button class="tab-btn" data-tab="sessions" data-i18n="tabSessions">最近会话</button>
+              <button class="tab-btn" data-tab="topSessions" data-i18n="tabTopSessions">高耗 Top 10</button>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              <input type="search" id="searchInput" data-i18n-placeholder="searchPh" placeholder="搜索日期、模型或会话 ID..." style="min-width:210px;" />
+              <button id="exportCsvBtn" data-i18n="exportCsv">导出 CSV</button>
+            </div>
+          </div>
+          <div class="table-wrap" id="periodTableWrap">
+            <table>
+              <thead>
+                <tr>
+                  <th id="periodColHeader" data-i18n="colDate">日期</th>
+                  <th data-i18n="colModels">使用模型</th>
+                  <th>Input</th>
+                  <th>Output</th>
+                  <th>Cache Read</th>
+                  <th data-i18n="colCachePct">Cache 占比</th>
+                  <th>Total Tokens</th>
+                  <th data-i18n="colCost">估算费用</th>
+                </tr>
+              </thead>
+              <tbody id="periodTbody"></tbody>
+            </table>
+          </div>
+          <div class="table-wrap" id="sessionTableWrap" style="display:none;">
+            <table>
+              <thead>
+                <tr>
+                  <th data-i18n="colSession">会话 ID</th>
+                  <th data-i18n="colLastActive">最近活跃</th>
+                  <th data-i18n="colDur">时长</th>
+                  <th data-i18n="colModels">使用模型</th>
+                  <th>Input</th>
+                  <th>Output</th>
+                  <th>Cache Read</th>
+                  <th>Total Tokens</th>
+                  <th data-i18n="colCost">估算费用</th>
+                  <th data-i18n="colAction">操作</th>
+                </tr>
+              </thead>
+              <tbody id="sessionTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 视图 4：AI 报告与复盘 -->
+      <section class="view-section" id="view-ai">
+        <div class="card" style="margin-bottom:16px;">
+          <div class="section-head">
+            <h2 class="section-title" data-i18n="aiReportTitle">智能使用诊断报告</h2>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button id="btnAiReport" class="primary" data-i18n="genAiReport">生成 AI 深度报告</button>
+              <button id="btnCopyReport" data-i18n="copyReport">复制 Markdown 报告</button>
+            </div>
+          </div>
+          <ul class="report-list" id="aiReportList"></ul>
+          <div id="aiDeepBox" class="md-body" style="display:none;margin-top:12px;padding:14px 18px;border-radius:12px;background:#f8fafc;border:1px solid var(--border);"></div>
+        </div>
+
+        <div class="card" id="reflectionCard">
+          <div class="section-head">
+            <div>
+              <h2 class="section-title" data-i18n="reflTitle">AI Reflection 对话深度复盘</h2>
+              <div style="font-size:12px;color:var(--muted);margin-top:2px;" data-i18n="reflSub">读取本地对话记录，复盘目标决策、Prompt 质量、卡点返工与可沉淀规则</div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              <div class="seg-group" id="reflModeSwitch">
+                <button class="seg-btn active" data-rmode="single" data-i18n="reflSingle">单次会话</button>
+                <button class="seg-btn" data-rmode="range" data-i18n="reflRange">按时间范围</button>
+                <button class="seg-btn" data-rmode="multi" data-i18n="reflMulti">最近 N 次</button>
+              </div>
+              <select id="reflSessionSelect" style="max-width:250px;"></select>
+              <select id="reflDaysSelect" style="display:none;">
+                <option value="7" data-i18n="reflD7">最近 7 天</option>
+                <option value="30" data-i18n="reflD30">最近 30 天</option>
+                <option value="90" data-i18n="reflD90">最近 90 天</option>
+                <option value="365" data-i18n="reflD365">最近 1 年</option>
+              </select>
+              <select id="reflCountSelect" style="display:none;">
+                <option value="5" data-i18n="reflN5">最近 5 次会话</option>
+                <option value="10" data-i18n="reflN10">最近 10 次会话</option>
+                <option value="15" data-i18n="reflN15">最近 15 次会话</option>
+              </select>
+              <select id="reflLangSelect">
+                <option value="auto" data-i18n="reflLangAuto">语言：跟随看板</option>
+                <option value="zh">中文</option>
+                <option value="en">English</option>
+              </select>
+              <button id="btnRunReflection" class="primary" data-i18n="reflRun">开始 Reflection 复盘</button>
+              <button id="btnCopyReflection" data-i18n="copyReport">复制 Markdown 报告</button>
+            </div>
+          </div>
+          <div id="reflOutputBox" class="md-body" style="display:none;padding:16px 20px;border-radius:12px;background:#f8fafc;border:1px solid var(--border);margin-bottom:14px;"></div>
+          <div id="reflHistoryWrap" style="border-top:1px solid var(--border);padding-top:12px;">
+            <div style="font-size:12.5px;font-weight:600;color:var(--muted);margin-bottom:8px;" data-i18n="reflHistoryTitle">历史 Reflection 记录（点击查看）</div>
+            <div id="reflHistoryList" style="display:flex;flex-wrap:wrap;gap:8px;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 视图 5：额度重置后自动续跑 -->
+      <section class="view-section" id="view-resume">
+        <div class="ar-stack">
+          <div class="card">
+            <div class="section-head">
+              <div>
+                <h2 class="section-title" data-i18n="arTitle">额度重置后自动续跑</h2>
+                <div class="subtitle" data-i18n="arSub">当 5 小时或周额度用尽中断任务时，挂载到队列里，后台检测到额度重置后自动通过 agy CLI 接力完成</div>
+              </div>
+              <div class="controls">
+                <span id="arSchedulerBadge" class="badge">调度中</span>
+                <button id="btnArCheck" data-i18n="arCheckNow">立即检查额度</button>
+                <button id="btnArRefresh" data-i18n="arRefresh">刷新队列</button>
+              </div>
+            </div>
+            <div class="kpi-grid" id="arQuotaGrid" style="margin-bottom:0;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));"></div>
+          </div>
+
+          <div class="card" style="overflow:hidden;">
+            <div class="section-head">
+              <h2 class="section-title" data-i18n="arAddTitle">添加自动续跑任务</h2>
+            </div>
+            <div class="ar-form-grid">
+              <div class="field-row" style="margin:0;">
+                <label data-i18n="arLblConv">选择要继续的会话</label>
+                <select id="arConvSelect"></select>
+              </div>
+              <div class="field-row" style="margin:0;">
+                <label data-i18n="arLblBucket">触发时机</label>
+                <select id="arBucketSelect">
+                  <option value="5h" data-i18n="arBucket5h">5 小时额度重置后</option>
+                  <option value="weekly" data-i18n="arBucketWeekly">周额度重置后</option>
+                </select>
+              </div>
+            </div>
+            <div class="ar-form-grid">
+              <div class="field-row" style="margin:0;">
+                <label data-i18n="arLblWorkspace">工作目录（可选，--add-dir）</label>
+                <input type="text" id="arWorkspaceInput" placeholder="例如：D:\MyProject" />
+              </div>
+              <div class="field-row" style="margin:0;">
+                <label data-i18n="arLblMode">执行模式</label>
+                <select id="arModeSelect">
+                  <option value="auto">auto（自动执行）</option>
+                  <option value="accept-edits">accept-edits（自动接受编辑）</option>
+                  <option value="plan">plan（仅规划）</option>
+                </select>
+              </div>
+            </div>
+            <div class="field-row" style="margin-bottom:14px;">
+              <label data-i18n="arLblPrompt">续跑指令（重置后发给 AI）</label>
+              <textarea id="arPromptInput" rows="3"></textarea>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+              <label style="display:inline-flex;align-items:center;gap:8px;font-size:12.5px;color:var(--text-secondary);cursor:pointer;">
+                <input type="checkbox" id="arSkipPerms" style="width:auto;margin:0;" />
+                <span data-i18n="arSkipPerms">跳过工具权限确认（--dangerously-skip-permissions，谨慎开启）</span>
+              </label>
+              <button id="btnArAdd" class="primary" data-i18n="arBtnAdd">加入自动续跑队列</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="section-head">
+              <h2 class="section-title" data-i18n="arQueueTitle">任务队列与执行记录</h2>
+              <span class="subtitle" id="arQueueMeta"></span>
+            </div>
+            <div id="arTaskList" style="display:flex;flex-direction:column;gap:12px;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 视图 6：洞察与搜索（由 enhancements.js 动态渲染） -->
+      <section class="view-section" id="view-insights"></section>
+    </main>
+  </div>
+
+  <!-- 预算预警与自定义定价弹窗 -->
+  <div class="modal-backdrop" id="budgetModal">
+    <div class="modal-card">
+      <div class="section-head" style="margin-bottom:16px;">
+        <h2 class="section-title" data-i18n="budgetModalTitle">每日预算预警与自定义单价</h2>
+        <button id="btnCloseModal" style="padding:4px 9px;">✕</button>
+      </div>
+      <div class="field-row">
+        <label data-i18n="lblBudgetUsd">每日估算费用预警线 (USD，0 表示关闭)</label>
+        <input type="number" step="0.5" min="0" id="inpBudgetUsd" />
+      </div>
+      <div class="field-row">
+        <label data-i18n="lblBudgetTok">每日 Token 消耗预警线 (百万 M，0 表示关闭)</label>
+        <input type="number" step="5" min="0" id="inpBudgetTok" />
+      </div>
+      <div id="customPricingFields"></div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px;">
+        <button id="btnCancelModal" data-i18n="cancel">取消</button>
+        <button id="btnSaveModal" class="primary" data-i18n="save">保存设置</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/enhancements.js"></script>
+  <script>
+    const MODEL_COLORS = ['#1a73e8', '#0d9488', '#6d28d9', '#d97706', '#db2777', '#059669', '#4f46e5', '#64748b'];
+
+    const I18N = {
+      zh: {
+        brandSub: 'Token 监控与复盘中心',
+        navOverview: '概览与趋势',
+        navTime: '时间与时长分析',
+        navModels: '模型与明细',
+        navAi: 'AI 报告与复盘',
+        loading: '正在读取本地对话统计...',
+        updatedPrefix: '数据更新：',
+        pricingSuffix: ' · 价格同步：',
+        rangeAll: '全部',
+        opt5s: '每 5 秒刷新',
+        opt15s: '每 15 秒刷新',
+        opt30s: '每 30 秒刷新',
+        optPause: '暂停自动刷新',
+        refreshPricing: '刷新 API 价格',
+        refreshingPricing: '同步中...',
+        refreshNow: '立即刷新',
+        refreshing: '刷新中...',
+        autoPopupLbl: '打开 Antigravity 自动弹出悬浮窗',
+        autoLaunchLbl: '开机自启',
+        launchAgy: '启动 Antigravity',
+        openDir: '对话目录',
+        budgetSettings: '预警与单价',
+        toggleWidget: '悬浮窗 (Ctrl+Shift+A)',
+        minTray: '最小化到托盘',
+        agyRunning: 'Antigravity 运行中',
+        agyIdle: 'Antigravity 未运行',
+        kpiTotal: '累计总 Tokens',
+        kpiToday: '今日消耗 Tokens',
+        kpiDuration: '累计使用时长',
+        kpiDurationSub: (avg, d) => `单次均长 ${avg} · 日均 ${d}`,
+        kpiCache: 'Cache Read 命中',
+        kpiCost: 'API 等效总费用',
+        todayCostPrefix: '今日估算费用 ',
+        cacheRatioPrefix: '占总 Tokens ',
+        activityFmt: (d, s) => `活跃 ${d} 天 · ${s} 个会话`,
+        mainChartTitle: '每日消耗趋势（含 7 日均线）',
+        mTotal: 'Total',
+        mActive: 'Input+Output',
+        mCost: '费用 (USD)',
+        tLine: '曲线图',
+        tBar: '柱状图',
+        donutTitle: 'Token 构成与效率分析',
+        hitLabel: '命中',
+        avgDaily: '活跃日均消耗',
+        peakDay: (d) => `单日峰值 (${d})`,
+        cacheMult: 'Cache / Input 复用比',
+        wowLabel: '近 7 天环比变化',
+        blendedPrice: '综合均价 / 1M',
+        avgSession: '平均单会话消耗',
+        noData: '数据不足',
+        durChartTitle: '每日使用时长曲线（分钟）',
+        durSummaryFmt: (h, avg) => `累计 ${h} · 活跃日均 ${avg}`,
+        stackedTitle: '每日模型构成分布（OpenRouter 风格堆叠图）',
+        sTokens: '按 Tokens',
+        sCost: '按费用 (USD)',
+        hourlyTitle: '每日 24 小时活跃时段曲线',
+        hTokens: 'Tokens',
+        hSessions: '会话数',
+        peakHour: (h) => `峰值时段 ${String(h).padStart(2, '0')}:00`,
+        weekdayTitle: '星期使用习惯分布 (Mon - Sun)',
+        peakWeekday: (w) => `最高产：${w}`,
+        weekdays: ['周日', '周一', '周二', '周三', '周四', '周五', '周六'],
+        cumTitle: '累计 Token 增长曲线',
+        cumLabel: (v) => `当前累计 ${v}`,
+        costTitle: '每日估算费用曲线 (USD)',
+        avgCostLabel: (v) => `活跃日均 ${v}（虚线为均值）`,
+        modelTitle: '模型消耗分布',
+        modelSub: '按总 Tokens 排序',
+        missingPriceFmt: (list) => `暂缺官方定价：${list.join(', ')}`,
+        noModel: '暂无模型数据',
+        tabDaily: '按天明细',
+        tabWeekly: '按周汇总',
+        tabMonthly: '按月汇总',
+        tabSessions: '最近会话',
+        tabTopSessions: '高耗 Top 10',
+        searchPh: '搜索日期、模型或会话 ID...',
+        exportCsv: '导出 CSV',
+        colDate: '日期',
+        colWeek: '周起始',
+        colMonth: '月份',
+        colModels: '使用模型',
+        colCachePct: 'Cache 占比',
+        colCost: '估算费用',
+        colSession: '会话 ID',
+        colLastActive: '最近活跃',
+        colDur: '时长',
+        colAction: '操作',
+        btnReflectRow: '复盘',
+        ttMetric: '当前指标',
+        ttMa7: '7日均线',
+        aiReportTitle: '智能使用诊断报告',
+        genAiReport: '生成 AI 深度报告',
+        genAiLoading: 'AI 分析中...',
+        copyReport: '复制 Markdown 报告',
+        copied: '已复制 ✓',
+        agyCliTitle: 'Antigravity 客户端 / CLI 实时配额',
+        reflTitle: 'AI Reflection 对话深度复盘',
+        reflSub: '读取本地对话记录，复盘目标决策、Prompt 质量、卡点返工与可沉淀规则',
+        reflSingle: '单次会话',
+        reflRange: '按时间范围',
+        reflMulti: '最近 N 次',
+        reflD7: '最近 7 天',
+        reflD30: '最近 30 天',
+        reflD90: '最近 90 天',
+        reflD365: '最近 1 年',
+        reflN5: '最近 5 次会话',
+        reflN10: '最近 10 次会话',
+        reflN15: '最近 15 次会话',
+        reflLangAuto: '语言：跟随看板',
+        reflRun: '开始 Reflection 复盘',
+        reflRunning: '正在复盘对话...',
+        reflHistoryTitle: '历史 Reflection 记录（点击查看）',
+        reflHistoryEmpty: '暂无历史记录，生成后会自动保存在本地。',
+        budgetModalTitle: '每日预算预警与自定义单价',
+        lblBudgetUsd: '每日估算费用预警线 (USD，0 表示关闭)',
+        lblBudgetTok: '每日 Token 消耗预警线 (百万 M，0 表示关闭)',
+        cancel: '取消',
+        save: '保存设置',
+        loadErr: '加载失败：',
+        navResume: '自动续跑',
+        navInsights: '洞察与搜索',
+        arTitle: '额度重置后自动续跑',
+        arSub: '当 5 小时或周额度用尽中断任务时，挂载到队列里，后台检测到额度重置后自动通过 agy CLI 接力完成',
+        arCheckNow: '立即检查额度',
+        arRefresh: '刷新队列',
+        arAddTitle: '添加自动续跑任务',
+        arLblConv: '选择要继续的会话',
+        arLblBucket: '触发时机',
+        arBucket5h: '5 小时额度重置后',
+        arBucketWeekly: '周额度重置后',
+        arLblWorkspace: '工作目录（可选，--add-dir）',
+        arLblMode: '执行模式',
+        arLblPrompt: '续跑指令（重置后发给 AI）',
+        arSkipPerms: '跳过工具权限确认（--dangerously-skip-permissions，谨慎开启）',
+        arBtnAdd: '加入自动续跑队列',
+        arQueueTitle: '任务队列与执行记录',
+        arDefaultPrompt: '额度已重置。请先检查当前项目进度与未完成事项，然后继续完成之前未完成的任务。',
+        arEmpty: '暂无自动续跑任务。当某次会话因额度中断时，可以在上方加入队列。',
+      },
+      en: {
+        brandSub: 'Token Monitor & Reflection',
+        navOverview: 'Overview & Trends',
+        navTime: 'Time & Duration',
+        navModels: 'Models & Logs',
+        navAi: 'AI Report & Reflection',
+        loading: 'Loading local conversation usage...',
+        updatedPrefix: 'Updated: ',
+        pricingSuffix: ' · Pricing: ',
+        rangeAll: 'All',
+        opt5s: 'Refresh every 5s',
+        opt15s: 'Refresh every 15s',
+        opt30s: 'Refresh every 30s',
+        optPause: 'Auto-refresh paused',
+        refreshPricing: 'Refresh Pricing',
+        refreshingPricing: 'Syncing...',
+        refreshNow: 'Refresh Now',
+        refreshing: 'Refreshing...',
+        autoPopupLbl: 'Auto-popup widget on Antigravity launch',
+        autoLaunchLbl: 'Launch at login',
+        launchAgy: 'Launch Antigravity',
+        openDir: 'Data Folder',
+        budgetSettings: 'Alerts & Pricing',
+        toggleWidget: 'Widget (Ctrl+Shift+A)',
+        minTray: 'Minimize to Tray',
+        agyRunning: 'Antigravity Running',
+        agyIdle: 'Antigravity Idle',
+        kpiTotal: 'Total Tokens',
+        kpiToday: 'Today Tokens',
+        kpiDuration: 'Total Active Time',
+        kpiDurationSub: (avg, d) => `Avg session ${avg} · Daily ${d}`,
+        kpiCache: 'Cache Read Hits',
+        kpiCost: 'Est. API Cost',
+        todayCostPrefix: 'Today est. cost ',
+        cacheRatioPrefix: 'Share of total: ',
+        activityFmt: (d, s) => `${d} active days · ${s} sessions`,
+        mainChartTitle: 'Daily Usage Trend (with 7-Day MA)',
+        mTotal: 'Total',
+        mActive: 'Input+Output',
+        mCost: 'Cost (USD)',
+        tLine: 'Curve',
+        tBar: 'Bar',
+        donutTitle: 'Composition & Efficiency',
+        hitLabel: 'Cache',
+        avgDaily: 'Daily Average',
+        peakDay: (d) => `Peak Day (${d})`,
+        cacheMult: 'Cache / Input Ratio',
+        wowLabel: '7-Day WoW Change',
+        blendedPrice: 'Blended / 1M',
+        avgSession: 'Avg / Session',
+        noData: 'Insufficient data',
+        durChartTitle: 'Daily Active Duration (Minutes)',
+        durSummaryFmt: (h, avg) => `Total ${h} · Daily avg ${avg}`,
+        stackedTitle: 'Daily Model Breakdown (OpenRouter Stacked View)',
+        sTokens: 'By Tokens',
+        sCost: 'By Cost (USD)',
+        hourlyTitle: '24-Hour Activity Curve',
+        hTokens: 'Tokens',
+        hSessions: 'Sessions',
+        peakHour: (h) => `Peak: ${String(h).padStart(2, '0')}:00`,
+        weekdayTitle: 'Day-of-Week Activity (Mon - Sun)',
+        peakWeekday: (w) => `Most Active: ${w}`,
+        weekdays: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+        cumTitle: 'Cumulative Token Growth',
+        cumLabel: (v) => `Cumulative: ${v}`,
+        costTitle: 'Daily Estimated Cost (USD)',
+        avgCostLabel: (v) => `Daily avg ${v} (dashed line)`,
+        modelTitle: 'Usage by Model',
+        modelSub: 'Sorted by total tokens',
+        missingPriceFmt: (list) => `Missing pricing: ${list.join(', ')}`,
+        noModel: 'No model data',
+        tabDaily: 'Daily',
+        tabWeekly: 'Weekly',
+        tabMonthly: 'Monthly',
+        tabSessions: 'Recent Sessions',
+        tabTopSessions: 'Top 10 Heavy',
+        searchPh: 'Filter by date, model, or session ID...',
+        exportCsv: 'Export CSV',
+        colDate: 'Date',
+        colWeek: 'Week',
+        colMonth: 'Month',
+        colModels: 'Models',
+        colCachePct: 'Cache %',
+        colCost: 'Est. Cost',
+        colSession: 'Session ID',
+        colLastActive: 'Last Active',
+        colDur: 'Duration',
+        colAction: 'Action',
+        btnReflectRow: 'Reflect',
+        ttMetric: 'Value',
+        ttMa7: '7-Day MA',
+        aiReportTitle: 'Smart Usage Diagnosis',
+        genAiReport: 'Generate AI Report',
+        genAiLoading: 'Analyzing...',
+        copyReport: 'Copy Markdown',
+        copied: 'Copied ✓',
+        agyCliTitle: 'Antigravity Client / CLI Quota',
+        reflTitle: 'AI Reflection Retrospective',
+        reflSub: 'Analyze local conversation transcripts for goal review, prompt quality, bottlenecks & reusable rules',
+        reflSingle: 'Single Session',
+        reflRange: 'Time Range',
+        reflMulti: 'Last N Sessions',
+        reflD7: 'Last 7 Days',
+        reflD30: 'Last 30 Days',
+        reflD90: 'Last 90 Days',
+        reflD365: 'Last 1 Year',
+        reflN5: 'Last 5 Sessions',
+        reflN10: 'Last 10 Sessions',
+        reflN15: 'Last 15 Sessions',
+        reflLangAuto: 'Lang: Follow UI',
+        reflRun: 'Run Reflection',
+        reflRunning: 'Reflecting...',
+        reflHistoryTitle: 'Reflection History (Click to view)',
+        reflHistoryEmpty: 'No saved reflections yet.',
+        budgetModalTitle: 'Daily Alerts & Custom Pricing',
+        lblBudgetUsd: 'Daily Cost Alert (USD, 0 = off)',
+        lblBudgetTok: 'Daily Token Alert (Millions, 0 = off)',
+        cancel: 'Cancel',
+        save: 'Save',
+        loadErr: 'Load failed: ',
+        navResume: 'Auto Resume',
+        navInsights: 'Insights & Search',
+        arTitle: 'Auto-Resume on Quota Reset',
+        arSub: 'Queue interrupted conversations and automatically resume them via agy CLI after your 5h or weekly quota resets',
+        arCheckNow: 'Check Quota Now',
+        arRefresh: 'Refresh Queue',
+        arAddTitle: 'Queue Auto-Resume Task',
+        arLblConv: 'Select conversation to resume',
+        arLblBucket: 'Trigger when',
+        arBucket5h: 'After 5-hour quota reset',
+        arBucketWeekly: 'After weekly quota reset',
+        arLblWorkspace: 'Workspace folder (optional, --add-dir)',
+        arLblMode: 'Execution mode',
+        arLblPrompt: 'Continuation prompt',
+        arSkipPerms: 'Skip tool permission prompts (--dangerously-skip-permissions, use with care)',
+        arBtnAdd: 'Add to Auto-Resume Queue',
+        arQueueTitle: 'Queue & Execution History',
+        arDefaultPrompt: 'Quota has reset. Please review the current progress and remaining TODOs, then continue finishing the interrupted task.',
+        arEmpty: 'No auto-resume tasks queued yet.',
+      },
+    };
+
+    let lang = localStorage.getItem('agy_lang') || 'zh';
+    const t = (key, ...args) => {
+      const v = I18N[lang][key];
+      return typeof v === 'function' ? v(...args) : v;
+    };
+
+    const fmtNum = (n) => Number(n || 0).toLocaleString('en-US');
+    const fmtCompact = (n) => {
+      n = Number(n || 0);
+      if (n >= 1e9) return (n / 1e9).toFixed(2) + 'B';
+      if (n >= 1e6) return (n / 1e6).toFixed(2) + 'M';
+      if (n >= 1e3) return (n / 1e3).toFixed(1) + 'K';
+      return String(Math.round(n));
+    };
+    const fmtCost = (c) => (window.agyFormatCost ? window.agyFormatCost(c) : '$' + Number(c || 0).toFixed(2));
+    const fmtDur = (mins) => {
+      mins = Math.round(mins || 0);
+      if (mins < 60) return lang === 'en' ? `${mins}m` : `${mins}分钟`;
+      const h = Math.floor(mins / 60);
+      const m = mins % 60;
+      return lang === 'en' ? `${h}h ${m}m` : `${h}小时${m}分`;
+    };
+
+    let timer = null;
+    let currentData = null;
+    let currentView = 'overview';
+    let dateRange = 'all';
+    let mainMetric = 'totalTokens';
+    let mainChartType = 'line';
+    let stackedMetric = 'tokens';
+    let hourlyMetric = 'tokens';
+    let activeTab = 'daily';
+    let searchQuery = '';
+    let desktopSettings = { dailyBudgetUsd: 10, dailyTokenLimitM: 80, customPricing: {}, currency: localStorage.getItem('agy_currency') || 'USD', exchangeRate: Number(localStorage.getItem('agy_exchange_rate') || 7.2) };
+    window.getAgyLang = () => lang;
+    window.agyGetSettings = () => desktopSettings;
+    window.agyGetCurrentData = () => currentData;
+    window.agyUpdateSettings = async (patch) => {
+      desktopSettings = { ...desktopSettings, ...patch };
+      if (patch.currency) localStorage.setItem('agy_currency', patch.currency);
+      if (patch.exchangeRate) localStorage.setItem('agy_exchange_rate', String(patch.exchangeRate));
+      syncCurrencyButtons();
+      if (window.desktopApi?.updateSettings) {
+        await window.desktopApi.updateSettings(patch);
+      }
+      renderAll();
+    };
+    window.agyOnExternalSettings = (s) => {
+      if (!s || typeof s !== 'object') return;
+      desktopSettings = { ...desktopSettings, ...s };
+      syncCurrencyButtons();
+      renderAll();
+    };
+    window.agyRenderTablesIfVisible = () => {
+      if (currentView === 'models' && currentData) renderTables();
+    };
+    function syncCurrencyButtons() {
+      const cur = (desktopSettings.currency || localStorage.getItem('agy_currency') || 'USD').toUpperCase() === 'CNY' ? 'CNY' : 'USD';
+      document.querySelectorAll('#currencySwitch .seg-btn').forEach((b) => {
+        b.classList.toggle('active', b.dataset.currency === cur);
+      });
+    }
+    let lastAiMarkdown = '';
+    let reflMode = 'single';
+    let lastReflMarkdown = '';
+
+    function getSessionMinutes(s) {
+      if (!s.firstActivity || !s.lastActivity) return 1;
+      const diff = (new Date(s.lastActivity) - new Date(s.firstActivity)) / 60000;
+      // Cap single session idle gap at 180 min for realistic active duration
+      return Math.max(1, Math.min(180, diff));
+    }
+
+    function getFilteredData() {
+      if (!currentData) return { daily: [], sessions: [] };
+      const daily = currentData.daily || [];
+      const sessions = currentData.sessions || [];
+      if (dateRange === 'all') return { daily, sessions };
+
+      const days = Number(dateRange);
+      const cutoff = new Date();
+      cutoff.setDate(cutoff.getDate() - days + 1);
+      const cutoffStr = `${cutoff.getFullYear()}-${String(cutoff.getMonth() + 1).padStart(2, '0')}-${String(cutoff.getDate()).padStart(2, '0')}`;
+      return {
+        daily: daily.filter((d) => d.date >= cutoffStr),
+        sessions: sessions.filter((s) => !s.lastActivity || s.lastActivity.slice(0, 10) >= cutoffStr),
+      };
+    }
+
+    function switchView(view) {
+      currentView = view;
+      document.querySelectorAll('#sideNav .nav-item').forEach((b) => b.classList.toggle('active', b.dataset.view === view));
+      document.querySelectorAll('.view-section').forEach((sec) => sec.classList.toggle('active', sec.id === `view-${view}`));
+      const titleMap = { overview: 'navOverview', time: 'navTime', models: 'navModels', ai: 'navAi', insights: 'navInsights', resume: 'navResume' };
+      document.getElementById('viewTitle').textContent = t(titleMap[view] || 'navOverview');
+      if (view === 'resume') {
+        loadAutoResumeState();
+      } else if (currentData) {
+        renderAll();
+      }
+      window.agyEnhancements?.onViewSwitch?.(view);
+    }
+
+    function updateStatusLine() {
+      if (!currentData) {
+        document.getElementById('lastUpdated').textContent = t('loading');
+        return;
+      }
+      const locale = lang === 'zh' ? 'zh-CN' : 'en-US';
+      const timeStr = new Date(currentData.updatedAt).toLocaleTimeString(locale, { hour12: false });
+      const priceStr = currentData.pricingUpdatedAt
+        ? new Date(currentData.pricingUpdatedAt).toLocaleTimeString(locale, { hour12: false })
+        : '--';
+      document.getElementById('lastUpdated').textContent =
+        `${t('updatedPrefix')}${timeStr}${t('pricingSuffix')}${priceStr}`;
+    }
+
+    function applyStaticI18n() {
+      document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+      const curCode = window.agyGetCurrency ? window.agyGetCurrency() : ((desktopSettings.currency || localStorage.getItem('agy_currency') || 'USD').toUpperCase() === 'CNY' ? 'CNY' : 'USD');
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const key = el.dataset.i18n;
+        if (I18N[lang][key] !== undefined) {
+          let val = I18N[lang][key];
+          if (key === 'costTitle' || key === 'mCost' || key === 'sCost') {
+            val = String(val).replace(/\(USD\)/g, `(${curCode})`);
+          }
+          el.textContent = val;
+        }
+      });
+      document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+        const key = el.dataset.i18nPlaceholder;
+        if (I18N[lang][key] !== undefined) el.placeholder = I18N[lang][key];
+      });
+      document.querySelectorAll('#langSwitch .seg-btn').forEach((b) => {
+        b.classList.toggle('active', b.dataset.lang === lang);
+      });
+      const titleMap = { overview: 'navOverview', time: 'navTime', models: 'navModels', ai: 'navAi', insights: 'navInsights', resume: 'navResume' };
+      document.getElementById('viewTitle').textContent = t(titleMap[currentView] || 'navOverview');
+      updateStatusLine();
+    }
+
+    function getLocalDateStr() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function svgEl(tag, attrs = {}) {
+      const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+      for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, String(v));
+      return el;
+    }
+
+    function smoothPath(points, minY = null, maxY = null) {
+      if (!points.length) return '';
+      if (points.length === 1) return `M ${points[0].x} ${points[0].y}`;
+      const clampY = (y) => {
+        if (minY !== null && y < minY) return minY;
+        if (maxY !== null && y > maxY) return maxY;
+        return y;
+      };
+      let d = `M ${points[0].x} ${points[0].y}`;
+      for (let i = 0; i < points.length - 1; i++) {
+        const p0 = points[i === 0 ? i : i - 1];
+        const p1 = points[i];
+        const p2 = points[i + 1];
+        const p3 = points[i + 2 < points.length ? i + 2 : i + 1];
+        const cp1x = p1.x + (p2.x - p0.x) / 6;
+        const cp1y = clampY(p1.y + (p2.y - p0.y) / 6);
+        const cp2x = p2.x - (p3.x - p1.x) / 6;
+        const cp2y = clampY(p2.y - (p3.y - p1.y) / 6);
+        d += ` C ${cp1x} ${cp1y}, ${cp2x} ${cp2y}, ${p2.x} ${p2.y}`;
+      }
+      return d;
+    }
+
+    function getEffectiveCost(row) {
+      const custom = desktopSettings.customPricing || {};
+      if (!row.modelBreakdowns || !row.modelBreakdowns.length) return row.totalCost || 0;
+      let sum = 0;
+      for (const m of row.modelBreakdowns) {
+        if (m.missingPricing && custom[m.modelName] > 0) {
+          const totalM = ((m.inputTokens || 0) + (m.outputTokens || 0) + (m.cacheReadTokens || 0) + (m.cacheCreationTokens || 0)) / 1e6;
+          sum += totalM * Number(custom[m.modelName]);
+        } else {
+          sum += m.cost || 0;
+        }
+      }
+      return sum;
+    }
+
+    function getMetricValue(d, metric) {
+      if (metric === 'activeTokens') return (d.inputTokens || 0) + (d.outputTokens || 0);
+      if (metric === 'totalCost') return getEffectiveCost(d);
+      return d.totalTokens || 0;
+    }
+
+    function formatMetric(v, metric) {
+      return metric === 'totalCost' ? fmtCost(v) : fmtCompact(v);
+    }
+
+    function renderKPIs(daily, sessions) {
+      const totals = daily.reduce((acc, d) => {
+        acc.input += d.inputTokens || 0;
+        acc.output += d.outputTokens || 0;
+        acc.cacheRead += d.cacheReadTokens || 0;
+        acc.total += d.totalTokens || 0;
+        acc.cost += getEffectiveCost(d);
+        return acc;
+      }, { input: 0, output: 0, cacheRead: 0, total: 0, cost: 0 });
+
+      const totalMins = sessions.reduce((s, item) => s + getSessionMinutes(item), 0);
+      const avgSessMin = sessions.length ? totalMins / sessions.length : 0;
+      const avgDayMin = daily.length ? totalMins / daily.length : 0;
+
+      const todayRow = (currentData?.daily || []).find((d) => d.date === getLocalDateStr());
+
+      document.getElementById('kpiTotalTokens').textContent = fmtCompact(totals.total);
+      document.getElementById('kpiTokenSplit').textContent = `Input ${fmtCompact(totals.input)} · Output ${fmtCompact(totals.output)}`;
+      document.getElementById('kpiTodayTokens').textContent = todayRow ? fmtCompact(todayRow.totalTokens) : '0';
+      document.getElementById('kpiTodayCost').textContent = t('todayCostPrefix') + (todayRow ? fmtCost(getEffectiveCost(todayRow)) : fmtCost(0));
+      document.getElementById('kpiDuration').textContent = fmtDur(totalMins);
+      document.getElementById('kpiDurationSub').textContent = t('kpiDurationSub', fmtDur(avgSessMin), fmtDur(avgDayMin));
+      document.getElementById('kpiCacheRead').textContent = fmtCompact(totals.cacheRead);
+      const ratio = totals.total > 0 ? ((totals.cacheRead / totals.total) * 100).toFixed(1) : '0.0';
+      const savedSum = daily.reduce((acc, d) => acc + Number(d.cacheSavedUsd || 0), 0);
+      document.getElementById('kpiCacheRatio').textContent = `${t('cacheRatioPrefix')}${ratio}%` + (savedSum > 0 ? ` · ${lang === 'en' ? 'Saved ' : '省 '}${fmtCost(savedSum)}` : '');
+      document.getElementById('kpiTotalCost').textContent = fmtCost(totals.cost);
+      document.getElementById('kpiActivity').textContent = t('activityFmt', daily.length, sessions.length);
+
+      const pill = document.getElementById('agyStatusPill');
+      if (pill && currentData) {
+        pill.textContent = currentData.antigravityRunning ? t('agyRunning') : t('agyIdle');
+        pill.style.background = currentData.antigravityRunning ? '#ecfdf5' : '#f1f5f9';
+        pill.style.color = currentData.antigravityRunning ? '#0d9488' : '#475569';
+      }
+
+      const groups = currentData?.agyQuota?.data?.command?.data?.groups || [];
+      const buckets = groups.flatMap((g) => g.buckets || []);
+      const b5h = buckets.find((b) => b.window === '5h');
+      const bWk = buckets.find((b) => b.window === 'weekly');
+      const wkLbl = lang === 'en' ? 'Wk' : '周';
+      document.getElementById('sideQuotaMini').textContent = (b5h || bWk)
+        ? `5h ${b5h ? Math.round(b5h.remaining_fraction * 100) : '-'}% · ${wkLbl} ${bWk ? Math.round(bWk.remaining_fraction * 100) : '-'}%`
+        : '';
+    }
+
+    function renderMainChart(daily) {
+      const svg = document.getElementById('mainChart');
+      const wrap = document.getElementById('mainChartWrap');
+      const tooltip = document.getElementById('mainTooltip');
+      const width = wrap.clientWidth || 720;
+      const height = wrap.clientHeight || 265;
+      const pad = { top: 18, right: 16, bottom: 32, left: 58 };
+      const innerW = Math.max(120, width - pad.left - pad.right);
+      const innerH = Math.max(80, height - pad.top - pad.bottom);
+
+      svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+      svg.innerHTML = '';
+      if (!daily.length) return;
+
+      const sorted = [...daily].sort((a, b) => a.date.localeCompare(b.date));
+      const vals = sorted.map((d) => getMetricValue(d, mainMetric));
+      const ma7 = vals.map((_, i) => {
+        const slice = vals.slice(Math.max(0, i - 6), i + 1);
+        return slice.reduce((a, b) => a + b, 0) / slice.length;
+      });
+      const maxVal = Math.max(...vals, ...ma7, mainMetric === 'totalCost' ? 0.1 : 1);
+
+      const defs = svgEl('defs');
+      const grad = svgEl('linearGradient', { id: 'mainAreaGrad', x1: '0', y1: '0', x2: '0', y2: '1' });
+      grad.appendChild(svgEl('stop', { offset: '0%', 'stop-color': '#1a73e8', 'stop-opacity': '0.20' }));
+      grad.appendChild(svgEl('stop', { offset: '100%', 'stop-color': '#1a73e8', 'stop-opacity': '0.01' }));
+      defs.appendChild(grad);
+      svg.appendChild(defs);
+
+      for (let i = 0; i <= 4; i++) {
+        const y = pad.top + (innerH * i) / 4;
+        const val = maxVal * (1 - i / 4);
+        svg.appendChild(svgEl('line', {
+          x1: pad.left, x2: width - pad.right, y1: y, y2: y,
+          stroke: '#edf1f7', 'stroke-dasharray': i === 4 ? '' : '3 3',
+        }));
+        const label = svgEl('text', { x: pad.left - 8, y: y + 4, 'text-anchor': 'end', fill: '#6b7280', 'font-size': '11' });
+        label.textContent = formatMetric(val, mainMetric);
+        svg.appendChild(label);
+      }
+
+      const step = innerW / sorted.length;
+      const pts = sorted.map((d, i) => ({
+        x: pad.left + (sorted.length === 1 ? innerW / 2 : i * step + step / 2),
+        y: pad.top + innerH - (vals[i] / maxVal) * innerH,
+        maY: pad.top + innerH - (ma7[i] / maxVal) * innerH,
+        d, val: vals[i], ma: ma7[i],
+      }));
+
+      if (mainChartType === 'bar') {
+        const barW = Math.max(6, Math.min(32, step * 0.62));
+        pts.forEach((p) => {
+          const h = Math.max(2, pad.top + innerH - p.y);
+          svg.appendChild(svgEl('rect', { x: p.x - barW / 2, y: p.y, width: barW, height: h, rx: 5, fill: '#1a73e8', opacity: 0.85 }));
+        });
+      } else {
+        const lineD = smoothPath(pts, pad.top, pad.top + innerH);
+        const areaD = `${lineD} L ${pts[pts.length - 1].x} ${pad.top + innerH} L ${pts[0].x} ${pad.top + innerH} Z`;
+        svg.appendChild(svgEl('path', { d: areaD, fill: 'url(#mainAreaGrad)' }));
+        svg.appendChild(svgEl('path', { d: lineD, fill: 'none', stroke: '#1a73e8', 'stroke-width': '2.4', 'stroke-linecap': 'round' }));
+      }
+
+      const maPts = pts.map((p) => ({ x: p.x, y: p.maY }));
+      svg.appendChild(svgEl('path', { d: smoothPath(maPts, pad.top, pad.top + innerH), fill: 'none', stroke: '#d97706', 'stroke-width': '1.8', 'stroke-dasharray': '5 4' }));
+
+      const crosshair = svgEl('line', { x1: 0, x2: 0, y1: pad.top, y2: pad.top + innerH, stroke: '#94a3b8', 'stroke-dasharray': '3 3', visibility: 'hidden' });
+      const focusDot = svgEl('circle', { cx: 0, cy: 0, r: 5, fill: '#0d9488', stroke: '#ffffff', 'stroke-width': '2', visibility: 'hidden' });
+      svg.appendChild(crosshair);
+      svg.appendChild(focusDot);
+
+      pts.forEach((p, idx) => {
+        if (mainChartType === 'line') {
+          svg.appendChild(svgEl('circle', { cx: p.x, cy: p.y, r: 3.2, fill: '#1a73e8', stroke: '#ffffff', 'stroke-width': '1.6' }));
+        }
+        if (sorted.length <= 12 || idx % Math.ceil(sorted.length / 8) === 0 || idx === sorted.length - 1) {
+          const lbl = svgEl('text', { x: p.x, y: height - 8, 'text-anchor': 'middle', fill: '#6b7280', 'font-size': '11' });
+          lbl.textContent = p.d.date.slice(5);
+          svg.appendChild(lbl);
+        }
+        const hit = svgEl('rect', { x: pad.left + idx * step, y: pad.top, width: Math.max(8, step), height: innerH, fill: 'transparent', style: 'cursor:crosshair' });
+        hit.addEventListener('mouseenter', () => {
+          crosshair.setAttribute('x1', p.x); crosshair.setAttribute('x2', p.x); crosshair.setAttribute('visibility', 'visible');
+          focusDot.setAttribute('cx', p.x); focusDot.setAttribute('cy', p.y); focusDot.setAttribute('visibility', 'visible');
+          tooltip.style.display = 'block';
+          tooltip.innerHTML = `
+            <div style="font-weight:700;margin-bottom:4px;">${p.d.date}</div>
+            <div>${t('ttMetric')}: <b>${mainMetric === 'totalCost' ? fmtCost(p.val) : fmtNum(p.val)}</b></div>
+            <div style="color:#d97706;">${t('ttMa7')}: ${mainMetric === 'totalCost' ? fmtCost(p.ma) : fmtCompact(p.ma)}</div>
+            <div style="color:#6b7280;margin-top:4px;">Input: ${fmtCompact(p.d.inputTokens)} · Output: ${fmtCompact(p.d.outputTokens)}</div>
+            <div style="color:#6b7280;">Cache: ${fmtCompact(p.d.cacheReadTokens)}</div>
+          `;
+        });
+        hit.addEventListener('mousemove', (ev) => {
+          const box = wrap.getBoundingClientRect();
+          tooltip.style.left = Math.min(box.width - 215, Math.max(8, ev.clientX - box.left + 12)) + 'px';
+          tooltip.style.top = Math.max(8, ev.clientY - box.top - 75) + 'px';
+        });
+        hit.addEventListener('mouseleave', () => {
+          crosshair.setAttribute('visibility', 'hidden'); focusDot.setAttribute('visibility', 'hidden'); tooltip.style.display = 'none';
+        });
+        svg.appendChild(hit);
+      });
+    }
+
+    function renderDonutAndInsights(daily, sessions) {
+      const totals = daily.reduce((acc, d) => {
+        acc.input += d.inputTokens || 0;
+        acc.output += d.outputTokens || 0;
+        acc.cache += d.cacheReadTokens || 0;
+        acc.total += d.totalTokens || 0;
+        acc.cost += getEffectiveCost(d);
+        return acc;
+      }, { input: 0, output: 0, cache: 0, total: 0, cost: 0 });
+
+      const parts = [
+        { label: 'Cache Read', val: totals.cache, color: '#0d9488' },
+        { label: 'Input', val: totals.input, color: '#1a73e8' },
+        { label: 'Output', val: totals.output, color: '#6d28d9' },
+      ];
+      const sum = Math.max(1, parts.reduce((s, p) => s + p.val, 0));
+      const donut = document.getElementById('donutChart');
+      donut.innerHTML = '';
+
+      const r = 48, circ = 2 * Math.PI * r;
+      let offset = 0;
+      donut.appendChild(svgEl('circle', { cx: 64, cy: 64, r, fill: 'none', stroke: '#eef2f7', 'stroke-width': 16 }));
+      parts.forEach((p) => {
+        const len = (p.val / sum) * circ;
+        if (len > 0) {
+          donut.appendChild(svgEl('circle', {
+            cx: 64, cy: 64, r, fill: 'none', stroke: p.color, 'stroke-width': 16,
+            'stroke-dasharray': `${len} ${circ - len}`, 'stroke-dashoffset': -offset, transform: 'rotate(-90 64 64)',
+          }));
+        }
+        offset += len;
+      });
+      const centerTxt = svgEl('text', { x: 64, y: 68, 'text-anchor': 'middle', fill: '#111827', 'font-size': '13', 'font-weight': '700' });
+      centerTxt.textContent = `${((totals.cache / sum) * 100).toFixed(0)}% ${t('hitLabel')}`;
+      donut.appendChild(centerTxt);
+
+      document.getElementById('donutLegend').innerHTML = parts.map((p) => `
+        <div class="legend-row">
+          <span><span class="dot" style="background:${p.color}"></span>${p.label}</span>
+          <span style="color:#111827;"><b>${fmtCompact(p.val)}</b> (${((p.val / sum) * 100).toFixed(1)}%)</span>
+        </div>
+      `).join('');
+
+      const sorted = [...daily].sort((a, b) => a.date.localeCompare(b.date));
+      const avgDaily = sorted.length ? totals.total / sorted.length : 0;
+      const peak = sorted.reduce((m, d) => ((d.totalTokens || 0) > (m.totalTokens || 0) ? d : m), sorted[0] || { date: '-', totalTokens: 0 });
+      const cacheMult = totals.input > 0 ? (totals.cache / totals.input).toFixed(1) + 'x' : '-';
+      const blended = totals.total > 0 ? fmtCost((totals.cost / totals.total) * 1e6) : '$0.00';
+      const avgSess = sessions.length ? fmtCompact(totals.total / sessions.length) : '-';
+
+      const recent7 = sorted.slice(-7).reduce((s, d) => s + (d.totalTokens || 0), 0);
+      const prev7 = sorted.slice(-14, -7).reduce((s, d) => s + (d.totalTokens || 0), 0);
+      let wowHtml = `<span style="color:var(--muted);font-weight:500;">${t('noData')}</span>`;
+      if (prev7 > 0) {
+        const pct = ((recent7 - prev7) / prev7) * 100;
+        wowHtml = `<span class="${pct >= 0 ? 'trend-up' : 'trend-down'}">${pct >= 0 ? '+' : ''}${pct.toFixed(1)}%</span>`;
+      }
+
+      document.getElementById('insightsGrid').innerHTML = `
+        <div class="insight-box"><div class="insight-k">${t('avgDaily')}</div><div class="insight-v">${fmtCompact(avgDaily)}</div></div>
+        <div class="insight-box"><div class="insight-k">${t('peakDay', peak.date.slice(5))}</div><div class="insight-v">${fmtCompact(peak.totalTokens)}</div></div>
+        <div class="insight-box"><div class="insight-k">${t('cacheMult')}</div><div class="insight-v">${cacheMult}</div></div>
+        <div class="insight-box"><div class="insight-k">${t('wowLabel')}</div><div class="insight-v">${wowHtml}</div></div>
+        <div class="insight-box"><div class="insight-k">${t('blendedPrice')}</div><div class="insight-v">${blended}</div></div>
+        <div class="insight-box"><div class="insight-k">${t('avgSession')}</div><div class="insight-v">${avgSess}</div></div>
+      `;
+    }
+
+    function renderMiniCurve({ svgId, wrapId, tooltipId, sorted, values, color, gradId, formatter, avgLine }) {
+      const svg = document.getElementById(svgId);
+      const wrap = document.getElementById(wrapId);
+      const tooltip = document.getElementById(tooltipId);
+      const width = wrap.clientWidth || 500;
+      const height = wrap.clientHeight || 220;
+      const pad = { top: 14, right: 14, bottom: 28, left: 56 };
+      const innerW = Math.max(100, width - pad.left - pad.right);
+      const innerH = Math.max(70, height - pad.top - pad.bottom);
+
+      svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+      svg.innerHTML = '';
+      if (!sorted.length) return;
+
+      const maxVal = Math.max(...values, 0.01);
+      const defs = svgEl('defs');
+      const grad = svgEl('linearGradient', { id: gradId, x1: '0', y1: '0', x2: '0', y2: '1' });
+      grad.appendChild(svgEl('stop', { offset: '0%', 'stop-color': color, 'stop-opacity': '0.18' }));
+      grad.appendChild(svgEl('stop', { offset: '100%', 'stop-color': color, 'stop-opacity': '0.01' }));
+      defs.appendChild(grad);
+      svg.appendChild(defs);
+
+      for (let i = 0; i <= 3; i++) {
+        const y = pad.top + (innerH * i) / 3;
+        const val = maxVal * (1 - i / 3);
+        svg.appendChild(svgEl('line', { x1: pad.left, x2: width - pad.right, y1: y, y2: y, stroke: '#edf1f7', 'stroke-dasharray': i === 3 ? '' : '3 3' }));
+        const lbl = svgEl('text', { x: pad.left - 8, y: y + 4, 'text-anchor': 'end', fill: '#6b7280', 'font-size': '11' });
+        lbl.textContent = formatter(val);
+        svg.appendChild(lbl);
+      }
+
+      if (avgLine != null && avgLine > 0) {
+        const ay = pad.top + innerH - (avgLine / maxVal) * innerH;
+        svg.appendChild(svgEl('line', { x1: pad.left, x2: width - pad.right, y1: ay, y2: ay, stroke: '#d97706', 'stroke-dasharray': '4 4', 'stroke-width': '1.3' }));
+      }
+
+      const step = innerW / sorted.length;
+      const pts = sorted.map((d, i) => ({
+        x: pad.left + (sorted.length === 1 ? innerW / 2 : i * step + step / 2),
+        y: pad.top + innerH - (values[i] / maxVal) * innerH,
+        d, val: values[i],
+      }));
+
+      const lineD = smoothPath(pts, pad.top, pad.top + innerH);
+      const areaD = `${lineD} L ${pts[pts.length - 1].x} ${pad.top + innerH} L ${pts[0].x} ${pad.top + innerH} Z`;
+      svg.appendChild(svgEl('path', { d: areaD, fill: `url(#${gradId})` }));
+      svg.appendChild(svgEl('path', { d: lineD, fill: 'none', stroke: color, 'stroke-width': '2.2' }));
+
+      const dot = svgEl('circle', { cx: 0, cy: 0, r: 4.5, fill: color, stroke: '#ffffff', 'stroke-width': '2', visibility: 'hidden' });
+      svg.appendChild(dot);
+
+      pts.forEach((p, idx) => {
+        if (sorted.length <= 10 || idx % Math.ceil(sorted.length / 6) === 0 || idx === sorted.length - 1) {
+          const lbl = svgEl('text', { x: p.x, y: height - 7, 'text-anchor': 'middle', fill: '#6b7280', 'font-size': '10.5' });
+          lbl.textContent = p.d.date.slice(5);
+          svg.appendChild(lbl);
+        }
+        const hit = svgEl('rect', { x: pad.left + idx * step, y: pad.top, width: Math.max(8, step), height: innerH, fill: 'transparent', style: 'cursor:crosshair' });
+        hit.addEventListener('mouseenter', () => {
+          dot.setAttribute('cx', p.x); dot.setAttribute('cy', p.y); dot.setAttribute('visibility', 'visible');
+          tooltip.style.display = 'block';
+          tooltip.innerHTML = `<div style="font-weight:700;">${p.d.date}</div><div>${formatter(p.val)}</div>`;
+        });
+        hit.addEventListener('mousemove', (ev) => {
+          const box = wrap.getBoundingClientRect();
+          tooltip.style.left = Math.min(box.width - 140, Math.max(8, ev.clientX - box.left + 10)) + 'px';
+          tooltip.style.top = Math.max(8, ev.clientY - box.top - 48) + 'px';
+        });
+        hit.addEventListener('mouseleave', () => { dot.setAttribute('visibility', 'hidden'); tooltip.style.display = 'none'; });
+        svg.appendChild(hit);
+      });
+    }
+
+    function renderTimeView(daily, sessions) {
+      // Daily Duration Curve
+      const durByDay = new Map();
+      daily.forEach((d) => durByDay.set(d.date, 0));
+      sessions.forEach((s) => {
+        const dt = (s.lastActivity || s.firstActivity || '').slice(0, 10);
+        if (!dt) return;
+        durByDay.set(dt, (durByDay.get(dt) || 0) + getSessionMinutes(s));
+      });
+      const durSorted = [...durByDay.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([date, mins]) => ({ date, mins }));
+      const totalMins = durSorted.reduce((s, d) => s + d.mins, 0);
+      const avgMins = durSorted.length ? totalMins / durSorted.length : 0;
+      document.getElementById('durSummaryLabel').textContent = t('durSummaryFmt', fmtDur(totalMins), fmtDur(avgMins));
+
+      renderMiniCurve({
+        svgId: 'durChart', wrapId: 'durChartWrap', tooltipId: 'durTooltip',
+        sorted: durSorted, values: durSorted.map((d) => d.mins), color: '#1a73e8', gradId: 'durGrad',
+        formatter: fmtDur, avgLine: avgMins,
+      });
+
+      // 24h Curve
+      const hours = Array.from({ length: 24 }, (_, h) => ({ hour: h, tokens: 0, sessions: 0 }));
+      sessions.forEach((s) => {
+        const ts = s.lastActivity || s.firstActivity;
+        if (!ts) return;
+        const h = new Date(ts).getHours();
+        if (h >= 0 && h < 24) {
+          hours[h].tokens += s.totalTokens || 0;
+          hours[h].sessions += 1;
+        }
+      });
+      const peakH = hours.reduce((m, x) => (x[hourlyMetric] > m[hourlyMetric] ? x : m), hours[0]);
+      document.getElementById('peakHourLabel').textContent = t('peakHour', peakH.hour);
+
+      const svgH = document.getElementById('hourlyChart');
+      const wrapH = document.getElementById('hourlyChartWrap');
+      const tipH = document.getElementById('hourlyTooltip');
+      const wH = wrapH.clientWidth || 500, hH = wrapH.clientHeight || 220;
+      const pad = { top: 14, right: 14, bottom: 28, left: 50 };
+      const iWH = Math.max(100, wH - pad.left - pad.right), iHH = Math.max(70, hH - pad.top - pad.bottom);
+
+      svgH.setAttribute('viewBox', `0 0 ${wH} ${hH}`);
+      svgH.innerHTML = '';
+      const maxH = Math.max(...hours.map((x) => x[hourlyMetric]), 1);
+      const defs = svgEl('defs');
+      const grad = svgEl('linearGradient', { id: 'hourGrad', x1: '0', y1: '0', x2: '0', y2: '1' });
+      grad.appendChild(svgEl('stop', { offset: '0%', 'stop-color': '#1a73e8', 'stop-opacity': '0.24' }));
+      grad.appendChild(svgEl('stop', { offset: '100%', 'stop-color': '#1a73e8', 'stop-opacity': '0.01' }));
+      defs.appendChild(grad);
+      svgH.appendChild(defs);
+
+      for (let i = 0; i <= 3; i++) {
+        const y = pad.top + (iHH * i) / 3;
+        const val = maxH * (1 - i / 3);
+        svgH.appendChild(svgEl('line', { x1: pad.left, x2: wH - pad.right, y1: y, y2: y, stroke: '#edf1f7', 'stroke-dasharray': i === 3 ? '' : '3 3' }));
+        const lbl = svgEl('text', { x: pad.left - 8, y: y + 4, 'text-anchor': 'end', fill: '#6b7280', 'font-size': '11' });
+        lbl.textContent = hourlyMetric === 'tokens' ? fmtCompact(val) : Math.round(val);
+        svgH.appendChild(lbl);
+      }
+      const stepH = iWH / 24;
+      const ptsH = hours.map((item, i) => ({ x: pad.left + i * stepH + stepH / 2, y: pad.top + iHH - (item[hourlyMetric] / maxH) * iHH, item }));
+      const lineD = smoothPath(ptsH, padH.top, padH.top + inHH);
+      svgH.appendChild(svgEl('path', { d: `${lineD} L ${ptsH[23].x} ${pad.top + iHH} L ${ptsH[0].x} ${pad.top + iHH} Z`, fill: 'url(#hourGrad)' }));
+      svgH.appendChild(svgEl('path', { d: lineD, fill: 'none', stroke: '#1a73e8', 'stroke-width': '2.2' }));
+      const dotH = svgEl('circle', { cx: 0, cy: 0, r: 4.5, fill: '#0d9488', stroke: '#ffffff', 'stroke-width': '2', visibility: 'hidden' });
+      svgH.appendChild(dotH);
+
+      ptsH.forEach((p) => {
+        if (p.item.hour % 4 === 0 || p.item.hour === 23) {
+          const lbl = svgEl('text', { x: p.x, y: hH - 7, 'text-anchor': 'middle', fill: '#6b7280', 'font-size': '10.5' });
+          lbl.textContent = `${String(p.item.hour).padStart(2, '0')}:00`;
+          svgH.appendChild(lbl);
+        }
+        const hit = svgEl('rect', { x: pad.left + p.item.hour * stepH, y: pad.top, width: stepH, height: iHH, fill: 'transparent', style: 'cursor:crosshair' });
+        hit.addEventListener('mouseenter', () => {
+          dotH.setAttribute('cx', p.x); dotH.setAttribute('cy', p.y); dotH.setAttribute('visibility', 'visible');
+          tipH.style.display = 'block';
+          tipH.innerHTML = `<div style="font-weight:700;">${String(p.item.hour).padStart(2, '0')}:00 - ${String(p.item.hour).padStart(2, '0')}:59</div><div>Tokens: <b>${fmtCompact(p.item.tokens)}</b></div><div>${t('hSessions')}: <b>${p.item.sessions}</b></div>`;
+        });
+        hit.addEventListener('mousemove', (ev) => {
+          const box = wrapH.getBoundingClientRect();
+          tipH.style.left = Math.min(box.width - 155, Math.max(8, ev.clientX - box.left + 10)) + 'px';
+          tipH.style.top = Math.max(8, ev.clientY - box.top - 58) + 'px';
+        });
+        hit.addEventListener('mouseleave', () => { dotH.setAttribute('visibility', 'hidden'); tipH.style.display = 'none'; });
+        svgH.appendChild(hit);
+      });
+
+      // Weekday
+      const order = [1, 2, 3, 4, 5, 6, 0];
+      const wMap = Array.from({ length: 7 }, (_, i) => ({ dayIdx: i, tokens: 0, cost: 0 }));
+      daily.forEach((d) => {
+        const idx = new Date(d.date + 'T12:00:00').getDay();
+        wMap[idx].tokens += d.totalTokens || 0;
+        wMap[idx].cost += getEffectiveCost(d);
+      });
+      const wOrdered = order.map((idx) => ({ ...wMap[idx], label: t('weekdays')[idx] }));
+      const peakW = wOrdered.reduce((m, x) => (x.tokens > m.tokens ? x : m), wOrdered[0]);
+      document.getElementById('peakWeekdayLabel').textContent = t('peakWeekday', peakW.label);
+
+      const svgW = document.getElementById('weekdayChart');
+      const wrapW = document.getElementById('weekdayChartWrap');
+      const tipW = document.getElementById('weekdayTooltip');
+      const wW = wrapW.clientWidth || 500, hW = wrapW.clientHeight || 220;
+      const iWW = Math.max(100, wW - pad.left - pad.right), iHW = Math.max(70, hW - pad.top - pad.bottom);
+      svgW.setAttribute('viewBox', `0 0 ${wW} ${hW}`);
+      svgW.innerHTML = '';
+      const maxW = Math.max(...wOrdered.map((x) => x.tokens), 1);
+      for (let i = 0; i <= 3; i++) {
+        const y = pad.top + (iHW * i) / 3;
+        svgW.appendChild(svgEl('line', { x1: pad.left, x2: wW - pad.right, y1: y, y2: y, stroke: '#edf1f7', 'stroke-dasharray': i === 3 ? '' : '3 3' }));
+        const lbl = svgEl('text', { x: pad.left - 8, y: y + 4, 'text-anchor': 'end', fill: '#6b7280', 'font-size': '11' });
+        lbl.textContent = fmtCompact(maxW * (1 - i / 3));
+        svgW.appendChild(lbl);
+      }
+      const stepW = iWW / 7, barW = Math.min(36, stepW * 0.56);
+      wOrdered.forEach((item, i) => {
+        const h = Math.max(2, (item.tokens / maxW) * iHW);
+        const x = pad.left + i * stepW + (stepW - barW) / 2, y = pad.top + iHW - h;
+        const isPeak = item.label === peakW.label && item.tokens > 0;
+        const rect = svgEl('rect', { x, y, width: barW, height: h, rx: 6, fill: isPeak ? '#0d9488' : '#1a73e8', opacity: isPeak ? 0.95 : 0.78, style: 'cursor:pointer' });
+        rect.addEventListener('mouseenter', () => { tipW.style.display = 'block'; tipW.innerHTML = `<div style="font-weight:700;">${item.label}</div><div>${fmtNum(item.tokens)} tokens</div><div style="color:#0d9488;">${fmtCost(item.cost)}</div>`; });
+        rect.addEventListener('mousemove', (ev) => { const box = wrapW.getBoundingClientRect(); tipW.style.left = Math.min(box.width - 150, Math.max(8, ev.clientX - box.left + 10)) + 'px'; tipW.style.top = Math.max(8, ev.clientY - box.top - 58) + 'px'; });
+        rect.addEventListener('mouseleave', () => { tipW.style.display = 'none'; });
+        svgW.appendChild(rect);
+        const lbl = svgEl('text', { x: x + barW / 2, y: hW - 7, 'text-anchor': 'middle', fill: '#6b7280', 'font-size': '11' });
+        lbl.textContent = item.label;
+        svgW.appendChild(lbl);
+      });
+
+      // Cumulative & Cost curves
+      const sorted = [...daily].sort((a, b) => a.date.localeCompare(b.date));
+      let running = 0;
+      const cumValues = sorted.map((d) => (running += (d.totalTokens || 0)));
+      const costValues = sorted.map((d) => getEffectiveCost(d));
+      const avgCost = costValues.length ? costValues.reduce((a, b) => a + b, 0) / costValues.length : 0;
+      document.getElementById('cumPeakLabel').textContent = t('cumLabel', fmtCompact(running));
+      document.getElementById('avgCostLabel').textContent = t('avgCostLabel', fmtCost(avgCost));
+
+      renderMiniCurve({ svgId: 'cumChart', wrapId: 'cumChartWrap', tooltipId: 'cumTooltip', sorted, values: cumValues, color: '#0d9488', gradId: 'cumGrad', formatter: fmtCompact, avgLine: null });
+      renderMiniCurve({ svgId: 'costChart', wrapId: 'costChartWrap', tooltipId: 'costTooltip', sorted, values: costValues, color: '#6d28d9', gradId: 'costGrad', formatter: fmtCost, avgLine: avgCost });
+    }
+
+    function renderStackedChart(daily) {
+      const svg = document.getElementById('stackedChart');
+      const wrap = document.getElementById('stackedChartWrap');
+      const tooltip = document.getElementById('stackedTooltip');
+      const legendEl = document.getElementById('stackedLegend');
+      const width = wrap.clientWidth || 1000, height = wrap.clientHeight || 220;
+      const pad = { top: 14, right: 16, bottom: 28, left: 58 };
+      const innerW = Math.max(120, width - pad.left - pad.right), innerH = Math.max(70, height - pad.top - pad.bottom);
+
+      svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+      svg.innerHTML = '';
+      if (!daily.length) { legendEl.innerHTML = ''; return; }
+
+      const sorted = [...daily].sort((a, b) => a.date.localeCompare(b.date));
+      const modelTotals = new Map();
+      sorted.forEach((d) => {
+        (d.modelBreakdowns || []).forEach((m) => {
+          const val = stackedMetric === 'cost' ? (m.cost || 0) : (m.inputTokens || 0) + (m.outputTokens || 0) + (m.cacheReadTokens || 0) + (m.cacheCreationTokens || 0);
+          modelTotals.set(m.modelName, (modelTotals.get(m.modelName) || 0) + val);
+        });
+      });
+
+      const models = [...modelTotals.entries()].sort((a, b) => b[1] - a[1]).map((x) => x[0]);
+      const colorMap = new Map(models.map((m, i) => [m, MODEL_COLORS[i % MODEL_COLORS.length]]));
+      legendEl.innerHTML = models.map((m) => `<span><span class="dot" style="background:${colorMap.get(m)}"></span>${m}</span>`).join('');
+
+      const dayTotals = sorted.map((d) => (d.modelBreakdowns || []).reduce((s, m) => s + (stackedMetric === 'cost' ? (m.cost || 0) : (m.inputTokens || 0) + (m.outputTokens || 0) + (m.cacheReadTokens || 0) + (m.cacheCreationTokens || 0)), 0));
+      const maxVal = Math.max(...dayTotals, stackedMetric === 'cost' ? 0.1 : 1);
+
+      for (let i = 0; i <= 3; i++) {
+        const y = pad.top + (innerH * i) / 3;
+        svg.appendChild(svgEl('line', { x1: pad.left, x2: width - pad.right, y1: y, y2: y, stroke: '#edf1f7', 'stroke-dasharray': i === 3 ? '' : '3 3' }));
+        const lbl = svgEl('text', { x: pad.left - 8, y: y + 4, 'text-anchor': 'end', fill: '#6b7280', 'font-size': '11' });
+        lbl.textContent = stackedMetric === 'cost' ? fmtCost(maxVal * (1 - i / 3)) : fmtCompact(maxVal * (1 - i / 3));
+        svg.appendChild(lbl);
+      }
+
+      const step = innerW / sorted.length, barW = Math.max(8, Math.min(34, step * 0.64));
+      sorted.forEach((d, idx) => {
+        const x = pad.left + idx * step + (step - barW) / 2;
+        let curY = pad.top + innerH;
+        const rows = [];
+        models.forEach((mName) => {
+          const found = (d.modelBreakdowns || []).find((m) => m.modelName === mName);
+          if (!found) return;
+          const val = stackedMetric === 'cost' ? (found.cost || 0) : (found.inputTokens || 0) + (found.outputTokens || 0) + (found.cacheReadTokens || 0) + (found.cacheCreationTokens || 0);
+          if (val <= 0) return;
+          const h = (val / maxVal) * innerH;
+          curY -= h;
+          svg.appendChild(svgEl('rect', { x, y: curY, width: barW, height: Math.max(1.5, h), rx: 2, fill: colorMap.get(mName) }));
+          rows.push({ name: mName, val, color: colorMap.get(mName) });
+        });
+        if (sorted.length <= 14 || idx % Math.ceil(sorted.length / 8) === 0 || idx === sorted.length - 1) {
+          const lbl = svgEl('text', { x: x + barW / 2, y: height - 7, 'text-anchor': 'middle', fill: '#6b7280', 'font-size': '10.5' });
+          lbl.textContent = d.date.slice(5);
+          svg.appendChild(lbl);
+        }
+        const hit = svgEl('rect', { x: pad.left + idx * step, y: pad.top, width: Math.max(8, step), height: innerH, fill: 'transparent', style: 'cursor:crosshair' });
+        hit.addEventListener('mouseenter', () => {
+          tooltip.style.display = 'block';
+          tooltip.innerHTML = `<div style="font-weight:700;margin-bottom:4px;">${d.date}</div>` + rows.map((r) => `<div style="display:flex;justify-content:space-between;gap:10px;"><span><span class="dot" style="background:${r.color}"></span>${r.name}</span><b>${stackedMetric === 'cost' ? fmtCost(r.val) : fmtCompact(r.val)}</b></div>`).join('');
+        });
+        hit.addEventListener('mousemove', (ev) => { const box = wrap.getBoundingClientRect(); tooltip.style.left = Math.min(box.width - 230, Math.max(8, ev.clientX - box.left + 12)) + 'px'; tooltip.style.top = Math.max(8, ev.clientY - box.top - 70) + 'px'; });
+        hit.addEventListener('mouseleave', () => { tooltip.style.display = 'none'; });
+        svg.appendChild(hit);
+      });
+    }
+
+    function renderModels(daily) {
+      const map = new Map();
+      daily.forEach((d) => {
+        (d.modelBreakdowns || []).forEach((m) => {
+          const prev = map.get(m.modelName) || { tokens: 0, cost: 0 };
+          prev.tokens += (m.inputTokens || 0) + (m.outputTokens || 0) + (m.cacheReadTokens || 0) + (m.cacheCreationTokens || 0);
+          prev.cost += m.cost || 0;
+          map.set(m.modelName, prev);
+        });
+      });
+
+      const missing = currentData?.missingPricingModels || [];
+      document.getElementById('missingPricingWrap').innerHTML = missing.length ? `<span class="warn-pill">${t('missingPriceFmt', missing)}</span>` : '';
+
+      const items = [...map.entries()].sort((a, b) => b[1].tokens - a[1].tokens);
+      const maxTokens = items.length ? items[0][1].tokens : 1;
+      const container = document.getElementById('modelList');
+      if (!items.length) { container.innerHTML = `<div style="color:var(--muted);font-size:13px;">${t('noModel')}</div>`; return; }
+
+      container.innerHTML = items.map(([name, info], i) => {
+        const pct = Math.max(3, (info.tokens / maxTokens) * 100);
+        const color = MODEL_COLORS[i % MODEL_COLORS.length];
+        return `
+          <div class="model-item">
+            <div class="model-head">
+              <span class="model-name" title="${name}"><span class="dot" style="background:${color}"></span>${name}</span>
+              <span style="color:var(--muted);white-space:nowrap;">${fmtCompact(info.tokens)} (${fmtNum(info.tokens)}) · ${fmtCost(info.cost)}</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${color};"></div></div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function buildReportLines(daily, sessions) {
+      if (!daily.length) return [];
+      const totals = daily.reduce((a, d) => {
+        a.input += d.inputTokens || 0; a.output += d.outputTokens || 0; a.cache += d.cacheReadTokens || 0; a.total += d.totalTokens || 0; a.cost += getEffectiveCost(d);
+        return a;
+      }, { input: 0, output: 0, cache: 0, total: 0, cost: 0 });
+      const cachePct = totals.total > 0 ? (totals.cache / totals.total) * 100 : 0;
+      const topSess = [...sessions].sort((a, b) => (b.totalTokens || 0) - (a.totalTokens || 0))[0];
+      const sorted = [...daily].sort((a, b) => a.date.localeCompare(b.date));
+      const peakDay = sorted.reduce((m, d) => ((d.totalTokens || 0) > (m.totalTokens || 0) ? d : m), sorted[0]);
+      const hours = new Array(24).fill(0);
+      sessions.forEach((s) => { const ts = s.lastActivity || s.firstActivity; if (ts) hours[new Date(ts).getHours()] += s.totalTokens || 0; });
+      const peakHour = hours.indexOf(Math.max(...hours));
+
+      if (lang === 'en') {
+        const lines = [
+          `Cache hit rate is <b>${cachePct.toFixed(1)}%</b> (${fmtCompact(totals.cache)} cached reads vs ${fmtCompact(totals.input)} fresh input).`,
+          `Peak usage day was <b>${peakDay.date}</b> with <b>${fmtCompact(peakDay.totalTokens)}</b> tokens (${fmtCost(getEffectiveCost(peakDay))}).`,
+          `Most active coding hour is <b>${String(peakHour).padStart(2, '0')}:00</b>.`,
+        ];
+        if (topSess) lines.push(`Heaviest session <code>${topSess.sessionId.slice(0, 8)}</code> consumed <b>${fmtCompact(topSess.totalTokens)}</b> tokens — consider <code>/compact</code>.`);
+        return lines;
+      }
+      const lines = [
+        `<b>Cache 复用效率</b>：当前命中率 <b>${cachePct.toFixed(1)}%</b>（复用 ${fmtCompact(totals.cache)} vs 新输入 ${fmtCompact(totals.input)}）。`,
+        `<b>消耗峰值</b>：单日最高为 <b>${peakDay.date}</b>，共消耗 <b>${fmtCompact(peakDay.totalTokens)}</b> tokens（约 ${fmtCost(getEffectiveCost(peakDay))}）。`,
+        `<b>作息规律</b>：你在每天 <b>${String(peakHour).padStart(2, '0')}:00</b> 附近使用 AI 最集中。`,
+      ];
+      if (topSess) lines.push(`<b>高耗会话提醒</b>：会话 <code>${topSess.sessionId.slice(0, 8)}</code> 单次累计 <b>${fmtCompact(topSess.totalTokens)}</b> tokens，建议长对话适时使用 <code>/compact</code>。`);
+      return lines;
+    }
+
+    function renderAiReportAndCli(daily, sessions) {
+      const lines = buildReportLines(daily, sessions);
+      document.getElementById('aiReportList').innerHTML = lines.length ? lines.map((l) => `<li>${l}</li>`).join('') : `<li>${t('noData')}</li>`;
+
+      const cliBox = document.getElementById('agyCliBox');
+      const q = currentData?.agyQuota;
+      const groups = q?.data?.command?.data?.groups || [];
+      if (q?.installed && groups.length) {
+        const locale = lang === 'zh' ? 'zh-CN' : 'en-US';
+        cliBox.innerHTML = `
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+            <span class="badge" style="background:#ecfdf5;color:#0d9488;border-color:#a7f3d0;">agy CLI 已连接</span>
+            <span style="font-size:11.5px;color:var(--muted);">${groups[0].description || ''}</span>
+          </div>
+          ${groups.map((g) => (g.buckets || []).map((b) => {
+            const pct = Math.max(0, Math.min(100, (b.remaining_fraction || 0) * 100));
+            const color = pct < 20 ? '#dc2626' : pct < 45 ? '#d97706' : '#0d9488';
+            const resetStr = b.reset_time ? new Date(b.reset_time).toLocaleString(locale, { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }) : '-';
+            const label = b.window === '5h' ? (lang === 'en' ? '5-Hour Limit Remaining' : '5 小时剩余配额') : b.window === 'weekly' ? (lang === 'en' ? 'Weekly Limit Remaining' : '每周剩余配额') : b.name;
+            return `
+              <div style="margin-bottom:10px;">
+                <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:4px;">
+                  <span style="font-weight:600;color:var(--text);">${label}</span>
+                  <span style="color:${color};font-weight:700;">${pct.toFixed(1)}% <span style="color:var(--muted);font-weight:400;">(${lang === 'en' ? 'resets' : '重置'} ${resetStr})</span></span>
+                </div>
+                <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${color};"></div></div>
+              </div>
+            `;
+          }).join('')).join('')}
+        `;
+      } else {
+        cliBox.innerHTML = `<span class="badge">agy CLI</span> <code class="code-pill">irm https://antigravity.google/cli/install.ps1 | iex</code>`;
+      }
+    }
+
+    function getActivePeriodRows() {
+      if (!currentData) return [];
+      if (activeTab === 'weekly') return currentData.weekly || [];
+      if (activeTab === 'monthly') return currentData.monthly || [];
+      return getFilteredData().daily || [];
+    }
+
+    function getPeriodKey(row) { return row.date || row.week || row.month || '-'; }
+
+    function renderTables() {
+      if (!currentData) return;
+      const q = searchQuery.trim().toLowerCase();
+      const isSess = activeTab === 'sessions' || activeTab === 'topSessions';
+      document.getElementById('periodTableWrap').style.display = isSess ? 'none' : 'block';
+      document.getElementById('sessionTableWrap').style.display = isSess ? 'block' : 'none';
+
+      if (!isSess) {
+        const headerEl = document.getElementById('periodColHeader');
+        headerEl.textContent = activeTab === 'weekly' ? t('colWeek') : activeTab === 'monthly' ? t('colMonth') : t('colDate');
+        const rows = [...getActivePeriodRows()]
+          .filter((r) => !q || getPeriodKey(r).toLowerCase().includes(q) || (r.modelsUsed || []).some((m) => m.toLowerCase().includes(q)))
+          .sort((a, b) => getPeriodKey(b).localeCompare(getPeriodKey(a)));
+        document.getElementById('periodTbody').innerHTML = rows.map((d) => {
+          const cachePct = d.totalTokens > 0 ? ((d.cacheReadTokens / d.totalTokens) * 100).toFixed(1) + '%' : '-';
+          return `
+            <tr>
+              <td>${getPeriodKey(d)}</td>
+              <td>${(d.modelsUsed || []).map((m) => `<span class="badge">${m}</span>`).join('')}</td>
+              <td>${fmtNum(d.inputTokens)}</td>
+              <td>${fmtNum(d.outputTokens)}</td>
+              <td>${fmtNum(d.cacheReadTokens)}</td>
+              <td style="color:var(--green);font-weight:600;">${cachePct}</td>
+              <td><b>${fmtNum(d.totalTokens)}</b></td>
+              <td>${fmtCost(getEffectiveCost(d))}</td>
+            </tr>
+          `;
+        }).join('');
+        return;
+      }
+
+      const baseSessions = [...(getFilteredData().sessions || [])]
+        .filter((s) => !q || (s.sessionId || '').toLowerCase().includes(q) || (s.modelsUsed || []).some((m) => m.toLowerCase().includes(q)));
+      const sessSorted = activeTab === 'topSessions'
+        ? baseSessions.sort((a, b) => (b.totalTokens || 0) - (a.totalTokens || 0)).slice(0, 10)
+        : baseSessions.sort((a, b) => String(b.lastActivity || '').localeCompare(String(a.lastActivity || ''))).slice(0, 50);
+
+      document.getElementById('sessionTbody').innerHTML = sessSorted.map((s) => {
+        const time = s.lastActivity ? new Date(s.lastActivity).toLocaleString(lang === 'zh' ? 'zh-CN' : 'en-US', { hour12: false }) : '-';
+        const sidSafe = escapeHtml(s.sessionId || '');
+        const shortId = escapeHtml((s.sessionId || '').slice(0, 8));
+        const compactMap = window.agyCompactCandidates || {};
+        const compactInfo = compactMap[s.sessionId];
+        const compactTitle = compactInfo
+          ? (lang === 'en' ? (compactInfo.reasonEn || compactInfo.reason) : (compactInfo.reasonZh || compactInfo.reason))
+          : '';
+        const compactBadge = compactInfo
+          ? ` <span class="ins-pill warn" title="${escapeHtml(compactTitle)}">${lang === 'en' ? '/compact' : '建议 /compact'}</span>`
+          : '';
+        return `
+          <tr class="${compactInfo ? 'compact-row-highlight' : ''}">
+            <td><span class="badge" title="${sidSafe}">${shortId}</span>${compactBadge}</td>
+            <td>${escapeHtml(time)}</td>
+            <td>${fmtDur(getSessionMinutes(s))}</td>
+            <td>${(s.modelsUsed || []).map((m) => `<span class="badge">${escapeHtml(m)}</span>`).join('')}</td>
+            <td>${fmtNum(s.inputTokens)}</td>
+            <td>${fmtNum(s.outputTokens)}</td>
+            <td>${fmtNum(s.cacheReadTokens)}</td>
+            <td><b>${fmtNum(s.totalTokens)}</b></td>
+            <td>${fmtCost(getEffectiveCost(s))}</td>
+            <td style="white-space:nowrap;">
+              <button class="seg-btn" style="border:1px solid var(--border);background:#fff;margin-right:3px;" onclick="window.agyOpenDiagnostics('${sidSafe}')">${lang === 'en' ? 'Diag' : '诊断'}</button>
+              <button class="seg-btn" style="border:1px solid var(--border);background:#fff;margin-right:3px;" onclick="window.agyOpenHandoff('${sidSafe}')">${lang === 'en' ? 'Handoff' : '交接'}</button>
+              <button class="seg-btn" style="border:1px solid var(--border);background:#fff;" onclick="window.reflectSession('${sidSafe}')">${t('btnReflectRow')}</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function populateReflectionSessions() {
+      const sel = document.getElementById('reflSessionSelect');
+      if (!sel || !currentData) return;
+      const prev = sel.value;
+      const sorted = [...(currentData.sessions || [])].sort((a, b) => String(b.lastActivity || '').localeCompare(String(a.lastActivity || '')));
+      sel.innerHTML = sorted.slice(0, 40).map((s) => {
+        const dt = s.lastActivity ? s.lastActivity.slice(0, 10) : '-';
+        return `<option value="${s.sessionId}">${dt} · ${s.sessionId.slice(0, 8)} (${fmtCompact(s.totalTokens)})</option>`;
+      }).join('');
+      if (prev && sorted.some((s) => s.sessionId === prev)) sel.value = prev;
+    }
+
+    function renderAll() {
+      if (!currentData) return;
+      const { daily, sessions } = getFilteredData();
+      renderKPIs(daily, sessions);
+      if (currentView === 'overview') {
+        renderMainChart(daily);
+        renderDonutAndInsights(daily, sessions);
+        renderAiReportAndCli(daily, sessions);
+      } else if (currentView === 'time') {
+        renderTimeView(daily, sessions);
+      } else if (currentView === 'models') {
+        renderStackedChart(daily);
+        renderModels(daily);
+        renderTables();
+      } else if (currentView === 'ai') {
+        renderAiReportAndCli(daily, sessions);
+        populateReflectionSessions();
+      }
+      updateStatusLine();
+    }
+
+    async function loadStats({ force = false, refreshPricing = false } = {}) {
+      const errEl = document.getElementById('errorBanner');
+      const btn = document.getElementById('refreshBtn');
+      const priceBtn = document.getElementById('refreshPricingBtn');
+      btn.textContent = t('refreshing');
+      btn.disabled = true;
+      if (refreshPricing) { priceBtn.textContent = t('refreshingPricing'); priceBtn.disabled = true; }
+
+      try {
+        const endpoint = refreshPricing ? '/api/refresh-pricing' : '/api/stats' + (force ? '?force=1' : '');
+        const res = await fetch(endpoint);
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Request failed');
+        errEl.style.display = 'none';
+        currentData = data;
+        populateReflectionSessions();
+        renderAll();
+        window.agyEnhancements?.onDataUpdated?.();
+      } catch (err) {
+        errEl.style.display = 'block';
+        errEl.textContent = t('loadErr') + err.message;
+      } finally {
+        btn.textContent = t('refreshNow');
+        btn.disabled = false;
+        priceBtn.textContent = t('refreshPricing');
+        priceBtn.disabled = false;
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatInlineMd(text) {
+      let s = escapeHtml(text);
+      s = s.replace(/`([^`]+)`/g, '<code>$1</code>');
+      s = s.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+      s = s.replace(/\*([^*]+)\*/g, '<em>$1</em>');
+      s = s.replace(/&lt;br\s*\/?&gt;/gi, '<br>');
+      return s;
+    }
+
+    function renderSimpleMarkdown(md) {
+      const lines = String(md || '').replace(/\r\n/g, '\n').split('\n');
+      const out = [];
+      let i = 0;
+
+      while (i < lines.length) {
+        const line = lines[i];
+
+        // Fenced code block
+        if (line.trim().startsWith('```')) {
+          const codeLines = [];
+          i++;
+          while (i < lines.length && !lines[i].trim().startsWith('```')) {
+            codeLines.push(escapeHtml(lines[i]));
+            i++;
+          }
+          i++;
+          out.push(`<pre><code>${codeLines.join('\n')}</code></pre>`);
+          continue;
+        }
+
+        // Table
+        if (line.trim().startsWith('|') && i + 1 < lines.length && /^\s*\|[\s:|-]+\|\s*$/.test(lines[i + 1])) {
+          const parseRow = (r) => r.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map((c) => formatInlineMd(c.trim()));
+          const headers = parseRow(line);
+          i += 2;
+          const bodyRows = [];
+          while (i < lines.length && lines[i].trim().startsWith('|')) {
+            bodyRows.push(parseRow(lines[i]));
+            i++;
+          }
+          out.push(
+            `<table><thead><tr>${headers.map((h) => `<th>${h}</th>`).join('')}</tr></thead>` +
+            `<tbody>${bodyRows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`
+          );
+          continue;
+        }
+
+        // Horizontal rule
+        if (/^\s*([-*_])\1{2,}\s*$/.test(line)) {
+          out.push('<hr>');
+          i++;
+          continue;
+        }
+
+        // Headings
+        const hMatch = line.match(/^(#{1,4})\s+(.+)$/);
+        if (hMatch) {
+          const lvl = hMatch[1].length;
+          out.push(`<h${lvl}>${formatInlineMd(hMatch[2])}</h${lvl}>`);
+          i++;
+          continue;
+        }
+
+        // Blockquote
+        if (line.trim().startsWith('>')) {
+          const qLines = [];
+          while (i < lines.length && lines[i].trim().startsWith('>')) {
+            qLines.push(formatInlineMd(lines[i].trim().replace(/^>\s?/, '')));
+            i++;
+          }
+          out.push(`<blockquote>${qLines.join('<br>')}</blockquote>`);
+          continue;
+        }
+
+        // Unordered list
+        if (/^\s*[-*+]\s+/.test(line)) {
+          const items = [];
+          while (i < lines.length && /^\s*[-*+]\s+/.test(lines[i])) {
+            items.push(`<li>${formatInlineMd(lines[i].replace(/^\s*[-*+]\s+/, ''))}</li>`);
+            i++;
+          }
+          out.push(`<ul>${items.join('')}</ul>`);
+          continue;
+        }
+
+        // Ordered list
+        if (/^\s*\d+\.\s+/.test(line)) {
+          const items = [];
+          while (i < lines.length && /^\s*\d+\.\s+/.test(lines[i])) {
+            items.push(`<li>${formatInlineMd(lines[i].replace(/^\s*\d+\.\s+/, ''))}</li>`);
+            i++;
+          }
+          out.push(`<ol>${items.join('')}</ol>`);
+          continue;
+        }
+
+        // Blank line
+        if (!line.trim()) {
+          i++;
+          continue;
+        }
+
+        // Paragraph
+        const pLines = [];
+        while (
+          i < lines.length &&
+          lines[i].trim() &&
+          !lines[i].trim().startsWith('```') &&
+          !lines[i].trim().startsWith('|') &&
+          !lines[i].trim().startsWith('>') &&
+          !/^(#{1,4})\s+/.test(lines[i]) &&
+          !/^\s*[-*+]\s+/.test(lines[i]) &&
+          !/^\s*\d+\.\s+/.test(lines[i]) &&
+          !/^\s*([-*_])\1{2,}\s*$/.test(lines[i])
+        ) {
+          pLines.push(formatInlineMd(lines[i]));
+          i++;
+        }
+        out.push(`<p>${pLines.join('<br>')}</p>`);
+      }
+
+      return out.join('');
+    }
+
+    let reflectionHistory = [];
+
+    function getReflectionTitle(item) {
+      const locale = lang === 'zh' ? 'zh-CN' : 'en-US';
+      const timeStr = new Date(item.generatedAt).toLocaleString(locale, { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false });
+      let scope = '';
+      if (item.mode === 'range') scope = lang === 'en' ? `${item.days}D` : `近${item.days}天`;
+      else if (item.mode === 'multi') scope = lang === 'en' ? `${item.count} sess` : `近${item.count}次`;
+      else scope = (item.sessionId || '').slice(0, 8) || (lang === 'en' ? 'Single' : '单次');
+      return `${timeStr} · ${scope} · ${(item.lang || 'zh').toUpperCase()}`;
+    }
+
+    function renderReflectionHistory() {
+      const listEl = document.getElementById('reflHistoryList');
+      if (!listEl) return;
+      if (!reflectionHistory.length) {
+        listEl.innerHTML = `<span style="font-size:12px;color:var(--muted);">${t('reflHistoryEmpty')}</span>`;
+        return;
+      }
+      listEl.innerHTML = reflectionHistory.map((item) => `
+        <div style="display:inline-flex;align-items:center;gap:4px;background:var(--panel-subtle);border:1px solid var(--border);border-radius:10px;padding:4px 8px;">
+          <button class="seg-btn" style="padding:3px 6px;color:var(--text);" onclick="window.viewReflectionById('${item.id}')">${getReflectionTitle(item)}</button>
+          <button class="seg-btn" style="padding:2px 5px;color:var(--muted);" title="Delete" onclick="window.deleteReflectionById('${item.id}')">✕</button>
+        </div>
+      `).join('');
+    }
+
+    async function loadReflectionHistory() {
+      try {
+        const res = await fetch('/api/reflections');
+        const data = await res.json();
+        reflectionHistory = Array.isArray(data.items) ? data.items : [];
+        renderReflectionHistory();
+      } catch {
+        // ignore
+      }
+    }
+
+    window.viewReflectionById = (id) => {
+      const item = reflectionHistory.find((r) => r.id === id);
+      if (!item) return;
+      lastReflMarkdown = item.markdown || '';
+      const box = document.getElementById('reflOutputBox');
+      box.style.display = 'block';
+      box.innerHTML = renderSimpleMarkdown(lastReflMarkdown);
+    };
+
+    window.deleteReflectionById = async (id) => {
+      try {
+        const res = await fetch('/api/reflections?id=' + encodeURIComponent(id), { method: 'DELETE' });
+        const data = await res.json();
+        reflectionHistory = Array.isArray(data.items) ? data.items : [];
+        renderReflectionHistory();
+      } catch {
+        // ignore
+      }
+    };
+
+    async function runReflection({ sessionIdOverride = '' } = {}) {
+      const btn = document.getElementById('btnRunReflection');
+      const box = document.getElementById('reflOutputBox');
+      const targetLangSel = document.getElementById('reflLangSelect').value;
+      const targetLang = targetLangSel === 'auto' ? lang : targetLangSel;
+      const sid = sessionIdOverride || document.getElementById('reflSessionSelect').value;
+      const cnt = document.getElementById('reflCountSelect').value;
+      const days = document.getElementById('reflDaysSelect').value;
+
+      btn.textContent = t('reflRunning');
+      btn.disabled = true;
+      box.style.display = 'block';
+      box.innerHTML = `<span style="color:var(--muted);">${t('reflRunning')}</span>`;
+
+      try {
+        const params = new URLSearchParams({ mode: reflMode, sessionId: sid || '', count: cnt || '5', days: days || '7', lang: targetLang });
+        const res = await fetch('/api/reflection?' + params.toString());
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Reflection failed');
+        lastReflMarkdown = data.markdown || '';
+        box.innerHTML = renderSimpleMarkdown(lastReflMarkdown);
+        loadReflectionHistory();
+      } catch (err) {
+        box.innerHTML = `<span style="color:#b91c1c;">${t('loadErr')}${err.message}</span>`;
+      } finally {
+        btn.textContent = t('reflRun');
+        btn.disabled = false;
+      }
+    }
+
+    window.reflectSession = (sid) => {
+      switchView('ai');
+      reflMode = 'single';
+      document.querySelectorAll('#reflModeSwitch .seg-btn').forEach((b) => b.classList.toggle('active', b.dataset.rmode === 'single'));
+      document.getElementById('reflSessionSelect').style.display = 'inline-block';
+      document.getElementById('reflDaysSelect').style.display = 'none';
+      document.getElementById('reflCountSelect').style.display = 'none';
+      document.getElementById('reflSessionSelect').value = sid;
+      runReflection({ sessionIdOverride: sid });
+    };
+
+    function exportCsv() {
+      if (!currentData) return;
+      let csv = '';
+      if (activeTab === 'sessions' || activeTab === 'topSessions') {
+        csv = 'sessionId,lastActivity,durationMin,models,inputTokens,outputTokens,cacheReadTokens,totalTokens,totalCost\n';
+        csv += (getFilteredData().sessions || []).map((s) =>
+          [s.sessionId, s.lastActivity, Math.round(getSessionMinutes(s)), (s.modelsUsed || []).join('|'), s.inputTokens, s.outputTokens, s.cacheReadTokens, s.totalTokens, getEffectiveCost(s)].join(',')
+        ).join('\n');
+      } else {
+        csv = 'period,models,inputTokens,outputTokens,cacheReadTokens,totalTokens,totalCost\n';
+        csv += getActivePeriodRows().map((r) =>
+          [getPeriodKey(r), (r.modelsUsed || []).join('|'), r.inputTokens, r.outputTokens, r.cacheReadTokens, r.totalTokens, getEffectiveCost(r)].join(',')
+        ).join('\n');
+      }
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `antigravity-${activeTab}-${getLocalDateStr()}.csv`;
+      a.click();
+    }
+
+    function resetTimer() {
+      if (timer) clearInterval(timer);
+      const ms = Number(document.getElementById('intervalSelect').value);
+      const dot = document.getElementById('liveDot');
+      if (ms > 0) { dot.classList.remove('paused'); timer = setInterval(() => loadStats({ force: false }), ms); }
+      else { dot.classList.add('paused'); }
+    }
+
+    async function initDesktopControls() {
+      if (!window.desktopApi?.isDesktop) return;
+      document.getElementById('desktopBar').style.display = 'flex';
+      desktopSettings = await window.desktopApi.getSettings();
+      syncCurrencyButtons();
+      applyStaticI18n();
+      if (currentData) renderAll();
+      const chkPopup = document.getElementById('chkAutoPopup');
+      const chkLaunch = document.getElementById('chkAutoLaunch');
+      chkPopup.checked = Boolean(desktopSettings.autoPopupOnAntigravity);
+      chkLaunch.checked = Boolean(desktopSettings.autoLaunch);
+
+      chkPopup.addEventListener('change', () => window.desktopApi.updateSettings({ autoPopupOnAntigravity: chkPopup.checked }));
+      chkLaunch.addEventListener('change', () => window.desktopApi.updateSettings({ autoLaunch: chkLaunch.checked }));
+      document.getElementById('btnLaunchAgy').addEventListener('click', () => window.desktopApi.launchAntigravity());
+      document.getElementById('btnOpenDir').addEventListener('click', () => window.desktopApi.openConversationsDir());
+      document.getElementById('btnToggleWidget').addEventListener('click', () => window.desktopApi.toggleWidget());
+      document.getElementById('btnMinTray').addEventListener('click', () => window.desktopApi.minimizeToTray());
+    }
+
+    function openBudgetModal() {
+      document.getElementById('inpBudgetUsd').value = desktopSettings.dailyBudgetUsd ?? 10;
+      document.getElementById('inpBudgetTok').value = desktopSettings.dailyTokenLimitM ?? 80;
+      window.agySyncExtraSettingsToModal?.(desktopSettings);
+      const missing = currentData?.missingPricingModels || [];
+      const custom = desktopSettings.customPricing || {};
+      document.getElementById('customPricingFields').innerHTML = missing.map((m) => `
+        <div class="field-row"><label>${escapeHtml(m)} (USD / 1M Tokens)</label><input type="number" step="0.05" min="0" data-model-price="${escapeHtml(m)}" value="${custom[m] ?? ''}" placeholder="0.00" /></div>
+      `).join('');
+      document.getElementById('budgetModal').style.display = 'flex';
+    }
+    function closeBudgetModal() { document.getElementById('budgetModal').style.display = 'none'; }
+
+    document.querySelectorAll('#sideNav .nav-item').forEach((btn) => {
+      btn.addEventListener('click', () => switchView(btn.dataset.view));
+    });
+    document.getElementById('btnBudgetModal')?.addEventListener('click', openBudgetModal);
+    document.getElementById('btnCloseModal')?.addEventListener('click', closeBudgetModal);
+    document.getElementById('btnCancelModal')?.addEventListener('click', closeBudgetModal);
+    document.getElementById('btnSaveModal')?.addEventListener('click', async () => {
+      const customPricing = { ...(desktopSettings.customPricing || {}) };
+      document.querySelectorAll('[data-model-price]').forEach((inp) => {
+        const val = parseFloat(inp.value);
+        if (!Number.isNaN(val) && val > 0) customPricing[inp.dataset.modelPrice] = val;
+        else delete customPricing[inp.dataset.modelPrice];
+      });
+      const extra = window.agyReadExtraSettingsFromModal ? window.agyReadExtraSettingsFromModal() : {};
+      const patch = {
+        dailyBudgetUsd: Number(document.getElementById('inpBudgetUsd').value) || 0,
+        dailyTokenLimitM: Number(document.getElementById('inpBudgetTok').value) || 0,
+        customPricing,
+        ...extra,
+      };
+      desktopSettings = { ...desktopSettings, ...patch };
+      syncCurrencyButtons();
+      applyStaticI18n();
+      if (window.desktopApi?.updateSettings) await window.desktopApi.updateSettings(patch);
+      closeBudgetModal();
+      renderAll();
+      window.agyEnhancements?.onCurrencyChange?.();
+    });
+
+    document.getElementById('btnAiReport')?.addEventListener('click', async () => {
+      const btn = document.getElementById('btnAiReport');
+      const box = document.getElementById('aiDeepBox');
+      btn.textContent = t('genAiLoading');
+      btn.disabled = true;
+      box.style.display = 'block';
+      box.innerHTML = `<span style="color:var(--muted);">${t('genAiLoading')}</span>`;
+      try {
+        const res = await fetch(`/api/ai-report?lang=${lang}&range=${dateRange}`);
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'AI report failed');
+        lastAiMarkdown = data.markdown || '';
+        box.innerHTML = renderSimpleMarkdown(lastAiMarkdown);
+      } catch (err) {
+        box.innerHTML = `<span style="color:#b91c1c;">${t('loadErr')}${err.message}</span>`;
+      } finally {
+        btn.textContent = t('genAiReport');
+        btn.disabled = false;
+      }
+    });
+
+    document.getElementById('btnCopyReport')?.addEventListener('click', async () => {
+      const { daily, sessions } = getFilteredData();
+      const lines = buildReportLines(daily, sessions).map((l) => '- ' + l.replace(/<[^>]+>/g, ''));
+      const md = lastAiMarkdown || (`# Antigravity Token Report (${getLocalDateStr()})\n\n` + lines.join('\n'));
+      await navigator.clipboard.writeText(md);
+      const btn = document.getElementById('btnCopyReport');
+      btn.textContent = t('copied');
+      setTimeout(() => { btn.textContent = t('copyReport'); }, 1800);
+    });
+
+    document.querySelectorAll('#reflModeSwitch .seg-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#reflModeSwitch .seg-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        reflMode = btn.dataset.rmode;
+        document.getElementById('reflSessionSelect').style.display = reflMode === 'single' ? 'inline-block' : 'none';
+        document.getElementById('reflDaysSelect').style.display = reflMode === 'range' ? 'inline-block' : 'none';
+        document.getElementById('reflCountSelect').style.display = reflMode === 'multi' ? 'inline-block' : 'none';
+      });
+    });
+
+    document.getElementById('btnRunReflection')?.addEventListener('click', () => runReflection());
+    document.getElementById('btnCopyReflection')?.addEventListener('click', async () => {
+      if (!lastReflMarkdown) return;
+      await navigator.clipboard.writeText(lastReflMarkdown);
+      const btn = document.getElementById('btnCopyReflection');
+      btn.textContent = t('copied');
+      setTimeout(() => { btn.textContent = t('copyReport'); }, 1800);
+    });
+
+    document.getElementById('refreshBtn').addEventListener('click', () => loadStats({ force: true }));
+    document.getElementById('refreshPricingBtn').addEventListener('click', () => loadStats({ force: true, refreshPricing: true }));
+    document.getElementById('exportCsvBtn').addEventListener('click', exportCsv);
+    document.getElementById('intervalSelect').addEventListener('change', resetTimer);
+
+    document.querySelectorAll('#rangeSwitch .seg-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#rangeSwitch .seg-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        dateRange = btn.dataset.range;
+        renderAll();
+      });
+    });
+
+    document.querySelectorAll('#langSwitch .seg-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        lang = btn.dataset.lang;
+        localStorage.setItem('agy_lang', lang);
+        window.desktopApi?.updateSettings?.({ lang }).catch?.(() => {});
+        applyStaticI18n();
+        renderAll();
+        window.agyEnhancements?.onLangChange?.();
+      });
+    });
+
+    document.querySelectorAll('#currencySwitch .seg-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const currency = btn.dataset.currency;
+        window.agyUpdateSettings({ currency });
+        applyStaticI18n();
+        window.agyEnhancements?.onCurrencyChange?.();
+      });
+    });
+    syncCurrencyButtons();
+
+    document.querySelectorAll('#metricSwitch .seg-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#metricSwitch .seg-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        mainMetric = btn.dataset.metric;
+        if (currentData) renderMainChart(getFilteredData().daily);
+      });
+    });
+
+    document.querySelectorAll('#chartTypeSwitch .seg-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#chartTypeSwitch .seg-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        mainChartType = btn.dataset.type;
+        if (currentData) renderMainChart(getFilteredData().daily);
+      });
+    });
+
+    document.querySelectorAll('#stackedMetricSwitch .seg-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#stackedMetricSwitch .seg-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        stackedMetric = btn.dataset.smetric;
+        if (currentData) renderStackedChart(getFilteredData().daily);
+      });
+    });
+
+    document.querySelectorAll('#hourlyMetricSwitch .seg-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#hourlyMetricSwitch .seg-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        hourlyMetric = btn.dataset.hmetric;
+        if (currentData) {
+          const { daily, sessions } = getFilteredData();
+          renderTimeView(daily, sessions);
+        }
+      });
+    });
+
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeTab = btn.dataset.tab;
+        renderTables();
+      });
+    });
+
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      renderTables();
+    });
+
+    let resizeTimer = null;
+    window.addEventListener('resize', () => {
+      if (resizeTimer) clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        if (currentData) renderAll();
+      }, 120);
+    });
+
+    // ===== Auto-Resume on Quota Reset =====
+    let arPollTimer = null;
+
+    function fmtCountdown(iso) {
+      if (!iso) return '--';
+      const diff = Date.parse(iso) - Date.now();
+      if (Number.isNaN(diff)) return '--';
+      if (diff <= 0) return lang === 'en' ? 'Due now' : '已到时间';
+      const mins = Math.floor(diff / 60000);
+      const h = Math.floor(mins / 60);
+      const m = mins % 60;
+      if (h > 0) return lang === 'en' ? `${h}h ${m}m` : `${h}小时${m}分`;
+      return lang === 'en' ? `${m}m` : `${m}分钟`;
+    }
+
+    function arStatusBadge(status) {
+      const map = {
+        waiting: { zh: '等待重置', en: 'Waiting', bg: '#fef3c7', color: '#b45309' },
+        running: { zh: '续跑中', en: 'Running', bg: '#e8f0fe', color: '#1a73e8' },
+        completed: { zh: '已完成', en: 'Completed', bg: '#e6f4ea', color: '#137333' },
+        failed: { zh: '失败', en: 'Failed', bg: '#fce8e6', color: '#c5221f' },
+        cancelled: { zh: '已取消', en: 'Cancelled', bg: '#f1f5f9', color: '#64748b' },
+      };
+      const meta = map[status] || map.waiting;
+      return `<span style="display:inline-flex;align-items:center;padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:600;background:${meta.bg};color:${meta.color};">${lang === 'en' ? meta.en : meta.zh}</span>`;
+    }
+
+    function renderAutoResumeState(state) {
+      const groups = state?.quota?.data?.command?.data?.groups || [];
+      const buckets = groups.flatMap((g) => g.buckets || []);
+      const b5h = buckets.find((b) => b.window === '5h');
+      const bWk = buckets.find((b) => b.window === 'weekly');
+
+      const quotaGrid = document.getElementById('arQuotaGrid');
+      const cardHtml = (label, b) => {
+        if (!b) return `<div class="ar-stat-card"><div class="ar-stat-k">${label}</div><div class="ar-stat-v">--</div></div>`;
+        const pct = Math.round((b.remaining_fraction || 0) * 100);
+        const resetLocal = b.reset_time ? new Date(b.reset_time).toLocaleString(lang === 'en' ? 'en-US' : 'zh-CN', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }) : '--';
+        return `<div class="ar-stat-card">
+          <div class="ar-stat-k">${label}</div>
+          <div class="ar-stat-v">${pct}%</div>
+          <div class="ar-stat-s">${lang === 'en' ? 'Resets in ' : '重置倒计时 '}${fmtCountdown(b.reset_time)}（${resetLocal}）</div>
+        </div>`;
+      };
+      const sched = state?.scheduler || {};
+      const lastChk = sched.lastCheckedAt ? new Date(sched.lastCheckedAt).toLocaleTimeString(lang === 'en' ? 'en-US' : 'zh-CN', { hour12: false }) : '--';
+      quotaGrid.innerHTML =
+        cardHtml(lang === 'en' ? '5-Hour Quota Remaining' : '5 小时额度剩余', b5h) +
+        cardHtml(lang === 'en' ? 'Weekly Quota Remaining' : '本周额度剩余', bWk) +
+        `<div class="ar-stat-card">
+          <div class="ar-stat-k">${lang === 'en' ? 'Scheduler Status' : '自动调度状态'}</div>
+          <div class="ar-stat-v" style="font-size:20px;margin:7px 0 6px;color:${sched.active ? '#137333' : '#64748b'};">${sched.active ? (lang === 'en' ? 'ACTIVE' : '监控中') : (lang === 'en' ? 'IDLE' : '未启动')}</div>
+          <div class="ar-stat-s">${lang === 'en' ? `Every ${sched.pollSeconds || 60}s · Last: ${lastChk}` : `每 ${sched.pollSeconds || 60}s 检测 · 上次 ${lastChk}`}</div>
+        </div>`;
+
+      const badge = document.getElementById('arSchedulerBadge');
+      badge.textContent = sched.active ? (lang === 'en' ? `Active · ${sched.runningCount || 0} running` : `后台守护中 · ${sched.runningCount || 0} 运行中`) : (lang === 'en' ? 'Stopped' : '未启动');
+
+      const convSelect = document.getElementById('arConvSelect');
+      const prevVal = convSelect.value;
+      const convs = state?.recentConversations || [];
+      convSelect.innerHTML = convs.map((c) => {
+        const dt = c.lastActivity ? c.lastActivity.slice(5, 16).replace('T', ' ') : '';
+        const cleanTitle = String(c.title || '').replace(/<[^>]+>/g, '').trim();
+        const shortTitle = cleanTitle.length > 42 ? cleanTitle.slice(0, 42) + '…' : cleanTitle;
+        return `<option value="${c.sessionId}" data-title="${shortTitle.replace(/"/g, '&quot;')}">[${c.shortId}] ${shortTitle}${dt ? ` (${dt})` : ''}</option>`;
+      }).join('') || `<option value="">${lang === 'en' ? 'New conversation' : '新建会话'}</option>`;
+      if (prevVal && [...convSelect.options].some((o) => o.value === prevVal)) {
+        convSelect.value = prevVal;
+      }
+
+      const promptInput = document.getElementById('arPromptInput');
+      if (!promptInput.value.trim()) {
+        promptInput.value = t('arDefaultPrompt');
+      }
+
+      const tasks = state?.tasks || [];
+      const waitingCount = tasks.filter((x) => x.status === 'waiting').length;
+      document.getElementById('arQueueMeta').textContent = lang === 'en'
+        ? `${waitingCount} waiting · ${tasks.length} total`
+        : `${waitingCount} 个等待重置 · 共 ${tasks.length} 条`;
+
+      const listEl = document.getElementById('arTaskList');
+      if (!tasks.length) {
+        listEl.innerHTML = `<div class="ar-empty">${t('arEmpty')}</div>`;
+        return;
+      }
+
+      listEl.innerHTML = tasks.map((task) => {
+        const schedLocal = task.scheduledFor ? new Date(task.scheduledFor).toLocaleString(lang === 'en' ? 'en-US' : 'zh-CN', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }) : '--';
+        const shortId = task.conversationId ? task.conversationId.slice(0, 8) : (lang === 'en' ? 'new' : '新建');
+        const bucketLabel = task.bucket === 'weekly' ? (lang === 'en' ? 'Weekly reset' : '周额度重置') : (lang === 'en' ? '5h reset' : '5h 额度重置');
+        const outputBlock = (task.lastOutput || task.error || task.status === 'running')
+          ? `<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              <button onclick="arToggleLiveLog('${task.id}')" style="padding:4px 10px;font-size:12px;">
+                ${task.status === 'running' ? (lang === 'en' ? '📡 Live Progress' : '📡 查看实时进度') : (task.error ? (lang === 'en' ? 'View error log' : '查看错误日志') : (lang === 'en' ? 'View output & steps' : '查看输出与步骤'))}
+              </button>
+              ${task.resumeMode ? `<span class="badge" style="margin:0;">${task.resumeMode === 'handoff' ? (lang === 'en' ? 'Handoff Mode' : '接力模式') : task.resumeMode}</span>` : ''}
+            </div>
+            <div id="ar-log-box-${task.id}" style="display:${arExpandedLogId === task.id ? 'block' : 'none'};margin-top:8px;">
+              <div style="font-size:12px;color:var(--muted);padding:10px 12px;border-radius:8px;background:#fff;border:1px solid var(--border);">${lang === 'en' ? 'Loading live progress...' : '正在加载实时进度...'}</div>
+            </div>`
+          : '';
+        return `<div class="ar-task-card">
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+            <div>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+                ${arStatusBadge(task.status)}
+                <strong style="font-size:14px;">${String(task.title || '').replace(/</g, '&lt;')}</strong>
+                <span style="font-size:12px;color:var(--muted);">[${shortId}] · ${bucketLabel}</span>
+              </div>
+              <div style="font-size:12.5px;color:#334155;margin-bottom:4px;">${String(task.prompt || '').replace(/</g, '&lt;')}</div>
+              <div style="font-size:11.5px;color:var(--muted);">
+                ${task.status === 'waiting' ? `${lang === 'en' ? 'Scheduled: ' : '预计触发：'}${schedLocal}（${fmtCountdown(task.scheduledFor)}）` : `${lang === 'en' ? 'Updated: ' : '更新时间：'}${new Date(task.finishedAt || task.startedAt || task.createdAt).toLocaleString(lang === 'en' ? 'en-US' : 'zh-CN', { hour12: false })}`}
+                ${task.workspaceDir ? ` · 📁 ${String(task.workspaceDir).replace(/</g, '&lt;')}` : ''}
+              </div>
+            </div>
+            <div style="display:flex;gap:6px;flex-shrink:0;">
+              ${(task.status === 'waiting' || task.status === 'failed') ? `<button onclick="arRunNow('${task.id}')">${lang === 'en' ? 'Run Now' : '立即执行'}</button>` : ''}
+              ${(task.status === 'waiting' || task.status === 'running') ? `<button onclick="arCancelTask('${task.id}')">${lang === 'en' ? 'Cancel' : '取消'}</button>` : ''}
+              ${task.status !== 'running' ? `<button onclick="arDeleteTask('${task.id}')" style="color:#c5221f;">${lang === 'en' ? 'Delete' : '删除'}</button>` : ''}
+            </div>
+          </div>
+          ${outputBlock}
+        </div>`;
+      }).join('');
+
+      if (arExpandedLogId) {
+        loadArLiveLog(arExpandedLogId);
+      }
+    }
+
+    let arExpandedLogId = null;
+
+    async function loadArLiveLog(id) {
+      const box = document.getElementById(`ar-log-box-${id}`);
+      if (!box) return;
+      try {
+        const res = await fetch(`/api/auto-resume/logs?id=${encodeURIComponent(id)}`);
+        if (!res.ok) return;
+        const info = await res.json();
+        const stepsHtml = (info.cliSteps && info.cliSteps.length)
+          ? `<div style="margin-bottom:8px;">
+              <div style="font-size:11.5px;font-weight:600;color:var(--accent);margin-bottom:4px;">${lang === 'en' ? 'Recent CLI Steps' : '近期执行步骤'}${info.cliConversationId ? ` (${info.cliConversationId.slice(0, 8)})` : ''}</div>
+              <pre style="margin:0;padding:9px 11px;border-radius:8px;background:#f1f5f9;border:1px solid var(--border);font-size:11.5px;white-space:pre-wrap;max-height:170px;overflow:auto;color:#1e293b;">${info.cliSteps.join('\n').replace(/</g, '&lt;')}</pre>
+            </div>`
+          : '';
+        const logText = info.liveLog || (lang === 'en' ? '(No text output yet...)' : '（暂无文本输出...）');
+        box.innerHTML = `${stepsHtml}
+          <pre style="margin:0;padding:10px 12px;border-radius:8px;background:#fff;border:1px solid var(--border);font-size:12px;white-space:pre-wrap;max-height:260px;overflow:auto;">${String(logText).replace(/</g, '&lt;')}</pre>`;
+      } catch {
+        // ignore transient error
+      }
+    }
+
+    window.arToggleLiveLog = (id) => {
+      if (arExpandedLogId === id) {
+        arExpandedLogId = null;
+        const box = document.getElementById(`ar-log-box-${id}`);
+        if (box) box.style.display = 'none';
+      } else {
+        arExpandedLogId = id;
+        const box = document.getElementById(`ar-log-box-${id}`);
+        if (box) box.style.display = 'block';
+        loadArLiveLog(id);
+      }
+    };
+
+    async function loadAutoResumeState() {
+      try {
+        const res = await fetch('/api/auto-resume');
+        const state = await res.json();
+        renderAutoResumeState(state);
+      } catch (err) {
+        console.error('Failed to load auto-resume state:', err);
+      }
+    }
+
+    window.arRunNow = async (id) => {
+      await fetch(`/api/auto-resume/tasks/run?id=${encodeURIComponent(id)}`, { method: 'POST' });
+      setTimeout(loadAutoResumeState, 500);
+    };
+    window.arCancelTask = async (id) => {
+      await fetch(`/api/auto-resume/tasks/cancel?id=${encodeURIComponent(id)}`, { method: 'POST' });
+      loadAutoResumeState();
+    };
+    window.arDeleteTask = async (id) => {
+      await fetch(`/api/auto-resume/tasks?id=${encodeURIComponent(id)}`, { method: 'DELETE' });
+      loadAutoResumeState();
+    };
+
+    document.getElementById('btnArRefresh')?.addEventListener('click', loadAutoResumeState);
+    document.getElementById('btnArCheck')?.addEventListener('click', async () => {
+      const btn = document.getElementById('btnArCheck');
+      btn.disabled = true;
+      try {
+        await fetch('/api/auto-resume/check', { method: 'POST' });
+        await loadAutoResumeState();
+      } finally {
+        btn.disabled = false;
+      }
+    });
+    document.getElementById('btnArAdd')?.addEventListener('click', async () => {
+      const convSelect = document.getElementById('arConvSelect');
+      const selectedOpt = convSelect.options[convSelect.selectedIndex];
+      const payload = {
+        conversationId: convSelect.value || '',
+        title: selectedOpt?.dataset?.title || '',
+        bucket: document.getElementById('arBucketSelect').value,
+        workspaceDir: document.getElementById('arWorkspaceInput').value.trim(),
+        mode: document.getElementById('arModeSelect').value,
+        prompt: document.getElementById('arPromptInput').value.trim(),
+        skipPermissions: document.getElementById('arSkipPerms').checked,
+      };
+      const btn = document.getElementById('btnArAdd');
+      btn.disabled = true;
+      try {
+        await fetch('/api/auto-resume/tasks', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        await loadAutoResumeState();
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    if (!arPollTimer) {
+      arPollTimer = setInterval(() => {
+        if (currentView === 'resume') {
+          loadAutoResumeState();
+        }
+      }, 5000);
+    }
+
+    applyStaticI18n();
+    initDesktopControls();
+    window.desktopApi?.updateSettings?.({ lang }).catch?.(() => {});
+    loadReflectionHistory();
+    loadStats({ force: true });
+    resetTimer();
+  </script>
+</body>
+</html>

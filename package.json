@@ -1,0 +1,19 @@
+{
+  "name": "antigravity-token-monitor",
+  "version": "1.0.0",
+  "description": "Local desktop monitor, system tray, and floating widget for Antigravity token usage",
+  "license": "MIT",
+  "main": "electron-main.mjs",
+  "type": "module",
+  "scripts": {
+    "start": "electron .",
+    "web": "node server.mjs"
+  },
+  "dependencies": {
+    "ccusage": "latest"
+  },
+  "devDependencies": {
+    "electron": "latest",
+    "rcedit": "^5.0.2"
+  }
+}
