@@ -1,27 +1,70 @@
-# Antigravity Token Dashboard
+<div align="center">
+  <img src="assets/icon.png" width="84" alt="Antigravity Token Dashboard Icon" />
+  <h1>Antigravity Token Dashboard</h1>
+  <p><strong>A local-first desktop monitor, floating widget, and quota-aware auto-resume manager for Antigravity.</strong></p>
+  <p>Track token burn, real API cost across pricing sources, 5h/weekly quota curves, transcript diagnostics, and automatically resume interrupted tasks the moment your quota resets.</p>
 
-A local Electron desktop monitor, system tray companion, and floating widget for tracking [Antigravity](https://antigravity.google) token usage, estimated API cost, quota burn rate, conversation insights, and auto-resume tasks.
+  <p>
+    <a href="https://github.com/dxtu4863/antigravity-token-dashboard/stargazers"><img src="https://img.shields.io/github/stars/dxtu4863/antigravity-token-dashboard?style=flat-square" alt="GitHub Stars" /></a>
+    <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue?style=flat-square" alt="MIT License" /></a>
+    <img src="https://img.shields.io/badge/node-%E2%89%A518-339933?style=flat-square&logo=node.js&logoColor=white" alt="Node.js 18+" />
+    <img src="https://img.shields.io/badge/electron-desktop-47848F?style=flat-square&logo=electron&logoColor=white" alt="Electron" />
+    <img src="https://img.shields.io/badge/privacy-100%25%20local-success?style=flat-square" alt="100% Local" />
+    <img src="https://img.shields.io/badge/UI-EN%20%7C%20%E4%B8%AD%E6%96%87-informational?style=flat-square" alt="Bilingual UI" />
+  </p>
 
-**English** | [中文说明](#中文说明)
+  <p>
+    <strong>English</strong> · <a href="./README.zh-CN.md">简体中文</a>
+  </p>
+</div>
 
-## Features
+---
 
-- **Token & Cost Dashboard** — Tracks token usage and estimated USD/CNY cost via `ccusage`, enriched with multi-source pricing (OpenRouter & LiteLLM model price caches, with provider cost simulation).
-- **Floating Desktop Widget & System Tray** — Lightweight always-on-top widget with configurable opacity, live quota readout, and quick toggle from the tray.
-- **Quota Burn Rate & History Curve** — Samples 5-hour and weekly quota snapshots locally, plots remaining-quota curves, and supports optional leftover-quota alerts before reset.
-- **Transcript Insights & Search** — Local indexing and search over Antigravity conversation transcripts (`~/.gemini/antigravity/brain`), session diagnostics, tags, and handoff prompt generation.
-- **AI Report & Reflection** — Optional AI-generated usage summaries and session reflection records stored locally in `data/reflections.json`.
-- **Auto-Resume Queue** — Schedules follow-up tasks to resume after quota resets via the local `agy` CLI.
-- **Windows Auto-Start Watcher** — Optional PowerShell watcher (`watch-antigravity.ps1`) that launches the monitor automatically when Antigravity starts.
-- **Bilingual UI** — Built-in Chinese / English interface switching.
+## Why I Built This
 
-## Requirements
+If you code with **Antigravity** daily, three things get frustrating fast:
 
-- **Node.js** 18+ (ESM support)
-- **Antigravity** desktop app and/or `agy` CLI installed locally
-- **Windows** recommended for system tray watcher scripts; core web/desktop dashboard runs via Node.js / Electron
+1. **You fly blind on quota** — You only realize your 5-hour or weekly bucket is dry mid-task, or worse, watch 60% of it expire unused right before reset.
+2. **You don't know your real cost** — Raw token counts don't tell you whether your subscription is actually paying off, or how a workflow would price out on OpenRouter / LiteLLM / direct APIs.
+3. **Waiting for resets breaks flow** — When a long task pauses on quota exhaustion, you have to babysit the clock and manually remind the agent to continue.
+
+**Antigravity Token Dashboard** solves all three in one lightweight, local-only Electron app — no cloud account, no telemetry, no external backend.
+
+## Key Features
+
+| Feature | What It Does |
+| :--- | :--- |
+| **Live Floating Widget & Tray** | Always-on-top mini widget with adjustable opacity (35%–100%), live quota readout, system tray controls, and global toggle hotkey **`Ctrl+Shift+A`** (`Cmd+Shift+A` on macOS). |
+| **Quota Burn Rate & 14-Day History** | Records up to 2,000 quota snapshots over 14 days, plots remaining 5h / weekly curves, estimates burn rate & implied capacity, and fires a desktop alert when **≤ 30 min left with ≥ 40% unused quota**. |
+| **Multi-Source Pricing & ROI** | Fetches live pricing from **OpenRouter** and **LiteLLM** (6-hour local cache with alias/suffix fallback matching), supports custom overrides, **USD / CNY** conversion, and monthly subscription ROI multiplier. |
+| **6-View Analytics Dashboard** | **Overview & Trends**, **Time & Duration Analysis**, **Models & Breakdown** (daily / weekly / monthly / recent / Top 10 sessions), **AI Report & Reflection**, **Insights & Search**, and **Auto-Resume**. |
+| **Transcript Insights & Handoff** | Indexes local `~/.gemini/antigravity/brain` transcripts for full-text search (prompts, filenames, errors, tags), session diagnostics, and one-click continuation prompt generation. |
+| **Quota-Aware Auto-Resume Queue** | Schedules interrupted tasks to resume via local `agy` CLI after a **90s reset buffer** and **≥ 15% remaining quota** check, with live step logs and desktop notifications. |
+| **Optional Windows Watcher** | Background PowerShell watcher (`watch-antigravity.ps1`) that automatically launches the monitor when the Antigravity process starts. |
+| **Bilingual Interface** | Instant Chinese / English switching across the dashboard and floating widget. |
+
+## How It Works
+
+```mermaid
+flowchart LR
+    A["Local Antigravity<br/>(~/.gemini/antigravity/brain)"] --> B["Transcript Insights<br/>& Search Service"]
+    C["ccusage CLI<br/>(telemetry disabled)"] --> D["Stats Service"]
+    E["agy CLI<br/>(local quota & resume)"] --> F["Quota History<br/>& Auto-Resume Queue"]
+    G["OpenRouter & LiteLLM<br/>(6h local price cache)"] --> H["Multi-Source<br/>Pricing Service"]
+    B & D & F & H --> I["Local HTTP Server<br/>(127.0.0.1:3456 only)"]
+    I --> J["Electron Dashboard<br/>(6 Views + System Tray)"]
+    I --> K["Floating Widget<br/>(Ctrl/Cmd+Shift+A)"]
+```
 
 ## Quick Start
+
+### Prerequisites
+
+- **Node.js** `18+` (ESM support)
+- **Antigravity** desktop app and/or **`agy` CLI** installed locally
+- **Windows** recommended for the optional auto-start watcher scripts (core Electron & Web dashboard run with Node.js / Electron)
+
+### Install & Run
 
 ```bash
 git clone https://github.com/dxtu4863/antigravity-token-dashboard.git
@@ -29,70 +72,78 @@ cd antigravity-token-dashboard
 npm install
 ```
 
-Start as an Electron desktop app:
+**Desktop mode (Electron + Tray + Floating Widget):**
 
 ```bash
 npm start
 ```
 
-Or run the local web dashboard only (binds to `127.0.0.1:3456` by default, configurable via `PORT`):
+**Web-only mode (no Electron window):**
 
 ```bash
 npm run web
 ```
 
-### Proxy Configuration
+Opens locally at `http://127.0.0.1:3456` (override with the `PORT` environment variable).
 
-By default, the app connects directly or honors existing `HTTP_PROXY` / `HTTPS_PROXY` environment variables. You can also configure a proxy URL (or set `direct` to bypass environment proxies) inside the in-app **Settings** modal.
+### Shortcuts & Settings
 
-### Optional Windows Watcher Auto-Start
+- **`Ctrl+Shift+A`** (`Cmd+Shift+A` on macOS) — Toggle the floating widget
+- **Proxy (optional)** — Direct by default; automatically honors existing `HTTP_PROXY` / `HTTPS_PROXY` env vars. You can also set a custom proxy URL (or `direct` to bypass env proxies) inside **Settings**.
+- **Budgets & Alerts** — Configure daily USD budget, daily token limit, monthly subscription price (for ROI), currency/exchange rate, widget opacity, and leftover-quota reset alerts in **Settings**.
 
-- `start.ps1` — Launches the Electron monitor hidden (respects existing proxy env vars).
-- `install-watcher-autostart.ps1` — Adds a Startup shortcut that watches for the `Antigravity` process and opens the monitor automatically.
-- `uninstall-watcher-autostart.ps1` — Removes the Startup shortcut.
+### Optional: Windows Auto-Start Watcher
 
-## Privacy & Local Storage
+Automatically launch the monitor whenever Antigravity starts:
 
-- The HTTP server binds strictly to `127.0.0.1` (`localhost`) and blocks cross-origin API requests.
-- All runtime files (`data/pricing-cache.json`, `data/quota-history.json`, `data/reflections.json`, `data/auto-resume-queue.json`, and logs) are stored locally and excluded via `.gitignore`.
-- No personal telemetry is sent by this app (`CCUSAGE_TELEMETRY_DISABLED=1` is set when invoking `ccusage`).
+```powershell
+# Install Startup shortcut
+.\install-watcher-autostart.ps1
+
+# Remove Startup shortcut
+.\uninstall-watcher-autostart.ps1
+```
+
+You can also launch hidden once via `.\start.ps1`.
+
+## Local API Endpoints
+
+All routes are served strictly on `127.0.0.1` and reject cross-origin requests:
+
+- `GET /api/health` · `/api/stats` · `/api/quota-analytics` · `/api/reflections`
+- `POST /api/refresh-pricing` · `/api/ai-report` · `/api/reflection`
+- `GET /api/insights/overview` · `/api/insights/search` · `/api/insights/session-diagnostics` · `/api/insights/handoff`
+- `POST /api/insights/session-meta` · `/api/insights/pricing-sim`
+- `/api/auto-resume` · `/api/auto-resume/tasks` · `/api/auto-resume/tasks/cancel` · `/api/auto-resume/tasks/run` · `/api/auto-resume/check` · `/api/auto-resume/logs`
+
+## Privacy & Security
+
+- **Localhost only** — HTTP server binds exclusively to `127.0.0.1`, validates the `Host` header, and blocks cross-site API requests.
+- **Zero telemetry** — Sets `CCUSAGE_TELEMETRY_DISABLED=1` when calling `ccusage`; no analytics or tracking are included.
+- **No data in Git** — All runtime files under `data/` (`pricing-cache.json`, `quota-history.json`, `reflections.json`, `auto-resume-queue.json`, and `logs/`) are excluded via `.gitignore`.
+- **Clean outbound traffic** — The only optional external HTTP calls fetch public model price tables from OpenRouter and LiteLLM (cached locally for 6 hours).
+
+## Roadmap
+
+- [ ] Built-in demo/mock mode (`npm run demo`) for trying the UI with sample data
+- [ ] Pre-built Windows / macOS release installers
+- [ ] CSV / Markdown export for weekly and monthly usage reports
+- [ ] Configurable alert thresholds and custom webhook notifications (opt-in)
+
+Have an idea or ran into an edge case? [Open an issue](https://github.com/dxtu4863/antigravity-token-dashboard/issues) or PR — contributions are very welcome!
+
+## Contributing
+
+1. Fork the repository
+2. Create a feature branch (`git checkout -b feat/your-feature`)
+3. Commit your changes and open a Pull Request
 
 ## License
 
-[MIT](./LICENSE)
+[MIT](./LICENSE) © [dxtu4863](https://github.com/dxtu4863)
 
 ---
 
-## 中文说明
-
-本地运行的 **Antigravity** Token 监控桌面端看板（Electron + 本地 HTTP 服务 + 系统托盘 + 悬浮窗），支持实时用量与费用估算、配额曲线、会话诊断与检索、Reflection 复盘以及配额重置后的自动续跑队列。
-
-### 主要功能
-
-- **Token 与费用看板**：基于 `ccusage` 汇总本地用量，结合 OpenRouter / LiteLLM 模型价格缓存估算 USD / CNY 费用，支持多供应商成本模拟对比。
-- **桌面悬浮窗与系统托盘**：可调节透明度的置顶悬浮小窗与托盘快捷操作。
-- **配额消耗速率与历史曲线**：本地定期采样 5h / 本周剩余配额并绘制曲线，支持重置前余量提醒。
-- **会话洞察与检索**：读取本地 `~/.gemini/antigravity/brain` 转录记录，支持全文搜索、会话诊断、标签管理与续接提示词生成。
-- **AI 报告与 Reflection**：可选生成使用报告与复盘记录（全部保存在本地 `data/` 目录）。
-- **自动续跑队列**：配额重置后调用本地 `agy` CLI 继续未完成任务。
-- **Windows 自启动守护**：可选通过 PowerShell 脚本监听 Antigravity 进程并自动拉起看板。
-
-### 快速开始
-
-```bash
-git clone https://github.com/dxtu4863/antigravity-token-dashboard.git
-cd antigravity-token-dashboard
-npm install
-npm start       # 启动 Electron 桌面端
-# 或 npm run web  仅启动本地 Web 服务（默认 http://127.0.0.1:3456）
-```
-
-### 代理与隐私说明
-
-- 默认直连，若环境中已设置 `HTTP_PROXY` / `HTTPS_PROXY` 会自动沿用；也可在应用内 **设置** 中手动填入代理地址，或填 `direct` 强制直连。
-- 服务仅监听 `127.0.0.1`，并拒绝跨站 API 请求。
-- 所有本地运行数据（`data/` 目录下的配额历史、反思记录、任务队列、价格缓存等）均已加入 `.gitignore`，不会上传到仓库。
-
-### 开源协议
-
-[MIT](./LICENSE)
+<p align="center">
+  If this saved you from hitting a surprise quota wall or wasting unused capacity, consider giving it a <strong>Star</strong>!
+</p>
